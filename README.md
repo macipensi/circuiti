@@ -1,14 +1,15 @@
 # Circuiti
 
-Suite di web app per allenarsi sui concetti base dei circuiti elettrici (breadboard inclusa). Pensata per ragazzi delle scuole medie. HTML + CSS + JavaScript classici, nessuna dipendenza.
+Suite di web app per allenarsi sui concetti base dei circuiti elettrici (breadboard inclusa). Pensata per ragazzi delle scuole medie. HTML + CSS + JavaScript classici, nessun build. La home usa le parti comuni del [nucleo](https://github.com/prof-pedrelli/nucleo), caricate dal suo sito e non copiate.
 
 **Sito pubblicato:** https://prof-pedrelli.github.io/circuiti/
 
 ## Struttura
 
-- `index.html` – home della suite (legge `apps.json`)
+- `index.html` – home della suite: una fila di tasselli per serie, da `home.js` e `home.css` del nucleo (`https://prof-pedrelli.github.io/nucleo/v1/`)
 - `.nojekyll` – file vuoto: GitHub Pages pubblica la cartella così com'è, senza Jekyll (serve per `apps/_template`)
-- `apps.json` – elenco delle app (id, titolo, descrizione, stato `existing`/`todo`)
+- `apps.js` – serie e app della home, nel formato di Logica Lab (`gruppo`, `livello`, `breve`, `icon`, `pubblicata`, stato `ready`/`soon`)
+- `shared/js/suite.js` – identità della suite per il nucleo (`chiave: 'circuiti'`, da non cambiare); `shared/css/home-adatta.css` – colori e classi che la home comune si aspetta
 - `shared/css` – colori e componenti comuni (`tokens.css`, `components.css`)
 - `shared/css/temi-suite.css` – i colori dei temi, **copiato da Logica Lab** (non si modifica qui); `temi.css` li collega a Circuiti
 - `shared/js/temi.js` – tema e finestra «Personalizza» (test: `node shared/js/temi.test.js`)
@@ -51,7 +52,7 @@ Pulsante «🎨 Personalizza» nella home e nella barra delle app: scheda «Aspe
 
 1. Copia `apps/_template` in `apps/NN-nome`.
 2. Imposta `APP_ID` in `app.js` e titolo/gradi di difficoltà in `levels.json`.
-3. Aggiungi la voce in `apps.json`.
+3. Aggiungi la voce in `apps.js`; quando l'app è pronta metti `status: 'ready'` e `pubblicata` con il giorno in cui arriva su `main`.
 
 ## Pubblicazione
 
