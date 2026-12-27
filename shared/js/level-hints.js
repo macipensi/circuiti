@@ -7,7 +7,7 @@
 window.LogicaLab = window.LogicaLab || {};
 
 LogicaLab.levelHints = (function () {
-  const KEY = 'logicalab.hints.v1';
+  const KEY = 'circuiti.hints.v1';   // chiave propria di Circuiti, non condivisa con le altre suite
   let cfg = null, app = null, memo = { warned: {}, suggested: {}, traguardi: {} };
 
   const S = () => LogicaLab.session, L = () => LogicaLab.levels, M = () => LogicaLab.messages;
