@@ -1,5 +1,6 @@
-/* FILE COPIATO DA LOGICA LAB (shared/js/levels.js): non modificarlo qui.
-   Per cambiarlo, modifica l'originale in Logica Lab e poi esegui «node tools/sync-core.js». */
+/* FILE COPIATO DAL NUCLEO (v1/js/levels.js, repo nucleo): non modificarlo qui.
+   Per cambiarlo, modifica l'originale nel nucleo e poi esegui, da logica-lab, «node tools/sync-core.js». */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
 /* Logica Lab – la scala dei gradi di difficoltà, uguale in tutte le app (e nelle altre suite).
    Passeggiata (id 'base'), Sfida ('intermedio') e Impresa ('avanzato') sono sempre libere: i gradi sono SUGGERITI, mai bloccati.
    Leggenda ('maestro') è l'unica fascia con un patto d'ingresso (vedi `maestroMancano`).

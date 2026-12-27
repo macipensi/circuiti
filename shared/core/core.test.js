@@ -1,4 +1,4 @@
-/* Controllo del nucleo comune copiato da Logica Lab: node shared/core/core.test.js
+/* Controllo del nucleo comune copiato dal nucleo (repo nucleo, v1/js/): node shared/core/core.test.js
    Verifica solo che i file si carichino e funzionino qui; le prove complete stanno in Logica Lab. */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -11,7 +11,7 @@ ctx.window = ctx; vm.createContext(ctx);
 ctx.LogicaLab = { apps: [{ id: 'trainer', title: 'T', fasce: { base: { livello: '1' }, intermedio: { livello: '2' }, avanzato: { livello: '3' } } }] };
 ['levels.js', 'messages.js', 'tiles-core.js', 'session.js'].forEach(f => {
   const src = fs.readFileSync(path.join(__dirname, f), 'utf8');
-  if (!/^\/\* FILE COPIATO DA LOGICA LAB/.test(src)) throw new Error(f + ': manca l\'intestazione di file copiato');
+  if (!/^\/\* FILE COPIATO DAL NUCLEO/.test(src)) throw new Error(f + ': manca l\'intestazione di file copiato');
   vm.runInContext(src, ctx, { filename: f });
 });
 const L = ctx.LogicaLab;

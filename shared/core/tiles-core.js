@@ -1,5 +1,6 @@
-/* FILE COPIATO DA LOGICA LAB (shared/js/tiles-core.js): non modificarlo qui.
-   Per cambiarlo, modifica l'originale in Logica Lab e poi esegui «node tools/sync-core.js». */
+/* FILE COPIATO DAL NUCLEO (v1/js/tiles-core.js, repo nucleo): non modificarlo qui.
+   Per cambiarlo, modifica l'originale nel nucleo e poi esegui, da logica-lab, «node tools/sync-core.js». */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
 /* Logica Lab – percorso a tessere: LOGICA PURA (nessuna pagina, nessun salvataggio).
    Dal riepilogo di una sessione ({ goal, path:[{solved,helped,level,fascia,app,appTitle}] }) calcola le tessere
    e il loro stato. Fa parte del nucleo comune: `tools/sync-core.js` lo copia anche in circuiti. Il disegno sta in tiles.js. */

@@ -1,5 +1,6 @@
-/* FILE COPIATO DA LOGICA LAB (shared/js/session.js): non modificarlo qui.
-   Per cambiarlo, modifica l'originale in Logica Lab e poi esegui «node tools/sync-core.js». */
+/* FILE COPIATO DAL NUCLEO (v1/js/session.js, repo nucleo): non modificarlo qui.
+   Per cambiarlo, modifica l'originale nel nucleo e poi esegui, da logica-lab, «node tools/sync-core.js». */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
 /* Logica Lab – sessioni di allenamento (condivise da tutte le app).
    - Parole: la suite può dare un nome diverso all'unità contata con LogicaLab.lessico (vedi goalStatus); senza, «schema/schemi».
    - Una sessione parte da sola quando si conclude il primo schema (o si scrive il nome), oppure con start().

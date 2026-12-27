@@ -1,5 +1,6 @@
-/* FILE COPIATO DA LOGICA LAB (shared/js/messages.js): non modificarlo qui.
-   Per cambiarlo, modifica l'originale in Logica Lab e poi esegui «node tools/sync-core.js». */
+/* FILE COPIATO DAL NUCLEO (v1/js/messages.js, repo nucleo): non modificarlo qui.
+   Per cambiarlo, modifica l'originale nel nucleo e poi esegui, da logica-lab, «node tools/sync-core.js». */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
 /* Logica Lab – la voce del «bot gentile»: tutti i testi dei suggerimenti in un solo posto.
    Due toni: 'guidata' (sessione con un obiettivo) e 'libera' (nessun vincolo). Parlano dello schema,
    mai dello studente; niente rosso, niente giudizi. Per cambiare voce basta cambiare questo file.
