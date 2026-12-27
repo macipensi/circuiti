@@ -48,7 +48,7 @@ In `metaprogetto01` si scrive solo nella cartella `circuiti/`, previa mia confer
 | Home dal nucleo, caricata e non copiata; il resto resta di Circuiti | ⚠ motivo non annotato |
 | Il nucleo **non si modifica da qui**: se serve, fermati e dimmelo | ⚠ presumibile: un push su `main` del nucleo arriva subito a chi lo usa |
 | Chiavi proprie per ogni suite, mai condivise | sullo stesso indirizzo i dati si mescolavano |
-| Le app 01 e 02 per ora non passano al nucleo dal vivo | ⚠ motivo non annotato |
+| Le app 01 e 02 passeranno al nucleo dal vivo, un pezzo alla volta (27 dicembre 2026) | allineare l'architettura viene prima delle nuove app |
 
 Le regole di progettazione sono nel README.
 
@@ -71,4 +71,6 @@ npm install && npm run build        # solo per nuove classi Tailwind (⚠ non pr
 - La home carica il nucleo dal sito pubblicato: serve la rete, e le modifiche locali al nucleo non si vedono.
 - Verificato il 27 dicembre (Node 22): i tre test passano. Sul sito pubblicato, app 01 e 02 e Logica Lab tengono sessioni separate, in entrambe le direzioni.
 - ⚠ Non provati: uso completo delle app (nel Trainer solo una risposta con un clic, nel Connector solo da codice), PC di scuola, tocco.
+- `chiavi.test.js` funziona con le copie e con il nucleo dal vivo: per i file dal vivo usa la cartella `nucleo` accanto a `circuiti`, se c'è, altrimenti il sito (serve la rete). Scrive quale ha usato.
+- `core.test.js` controlla solo le copie: se le app non le usano più scrive «ATTENZIONE» al posto di «OK», ma non fallisce.
 - I test coprono tema, nucleo e chiavi, non la logica delle due app.
