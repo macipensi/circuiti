@@ -23,9 +23,11 @@ Repo pubblico. Stato al 27 dicembre 2026. Da leggere insieme al `README.md`. ⚠
 In `metaprogetto01` si scrive solo nella cartella `circuiti/`, previa mia conferma.
 
 ## Dipendenze
-- **Solo la home usa il nucleo dal vivo:** `home.js` e `home.css`, con `apps.js` (formato di Logica Lab), `shared/js/suite.js` e `shared/css/home-adatta.css`.
-- **App 01 e 02 usano copie in `shared/core/`.** L'originale è nel `nucleo` (`v1/js/`), come dice l'intestazione dei file. Si aggiornano da `logica-lab`, con `nucleo` accanto: `node tools/sync-core.js ../circuiti`; con `--check` non scrive e dice se sono uguali. Il 27 dicembre lo erano.
-- `shared/css/temi-suite.css` coincide con quello del nucleo, intestazione a parte.
+- **La home usa dal nucleo dal vivo** `home.js` e `home.css`, con `apps.js` (formato di Logica Lab), `shared/js/suite.js` e `shared/css/home-adatta.css`.
+- **App 01 e 02 caricano dal nucleo dal vivo** `levels.js`, `messages.js` e `tiles-core.js` (dal 27 dicembre 2026). Una modifica su `main` del nucleo ci arriva subito.
+- **`session.js` è ancora una copia in `shared/core/`** (passo 6). Lì ci sono anche le copie degli altri tre file: non le usa nessuna pagina, servono per tornare indietro e si tolgono al passo 7. L'originale è nel `nucleo` (`v1/js/`). Si aggiornano da `logica-lab`, con `nucleo` accanto: `node tools/sync-core.js ../circuiti`; con `--check` non scrive e dice se sono uguali. Il 27 dicembre lo erano.
+- **Temi:** tutte le pagine caricano `temi-suite.css` dal nucleo. Anche la copia in `shared/css/` resta solo per tornare indietro; `sync-core.js` non la aggiorna. Il 27 dicembre era uguale, intestazione a parte.
+- **Se il nucleo non risponde** le app si aprono, ma perdono i colori del tema (provato nel Trainer).
 - **Due elenchi di app, entrambi in `LogicaLab.apps`:** `apps.js` (home, id come `01-breadboard-trainer`) e `shared/js/suite-registry.js` (sessioni, id `trainer` e `connector`).
 - Nessuna API o server: tutto in `localStorage`/`sessionStorage`.
 
@@ -68,9 +70,10 @@ node shared/core/core.test.js
 node shared/js/chiavi.test.js
 npm install && npm run build        # solo per nuove classi Tailwind (⚠ non provato)
 ```
-- La home carica il nucleo dal sito pubblicato: serve la rete, e le modifiche locali al nucleo non si vedono.
+- Home e app caricano il nucleo dal sito pubblicato: serve la rete, e le modifiche locali al nucleo non si vedono.
 - Verificato il 27 dicembre (Node 22): i tre test passano. Sul sito pubblicato, app 01 e 02 e Logica Lab tengono sessioni separate, in entrambe le direzioni.
 - ⚠ Non provati: uso completo delle app (nel Trainer solo una risposta con un clic, nel Connector solo da codice), PC di scuola, tocco.
 - `chiavi.test.js` funziona con le copie e con il nucleo dal vivo: per i file dal vivo usa la cartella `nucleo` accanto a `circuiti`, se c'è, altrimenti il sito (serve la rete). Scrive quale ha usato.
-- `core.test.js` controlla solo le copie: se le app non le usano più scrive «ATTENZIONE» al posto di «OK», ma non fallisce.
+- `temi.test.js` dice anche, pagina per pagina, se `temi-suite.css` è la copia o arriva dal nucleo (letto come in `chiavi.test.js`).
+- `core.test.js` controlla solo le copie: ora scrive «ATTENZIONE» al posto di «OK», perché le app ne usano una sola. Non è un errore.
 - I test coprono tema, nucleo e chiavi, non la logica delle due app.

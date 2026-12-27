@@ -1,6 +1,6 @@
 # Circuiti
 
-Suite di web app per allenarsi sui concetti base dei circuiti elettrici (breadboard inclusa). Pensata per ragazzi delle scuole medie. HTML + CSS + JavaScript classici, nessun build. La home usa le parti comuni del [nucleo](https://github.com/prof-pedrelli/nucleo), caricate dal suo sito e non copiate.
+Suite di web app per allenarsi sui concetti base dei circuiti elettrici (breadboard inclusa). Pensata per ragazzi delle scuole medie. HTML + CSS + JavaScript classici, nessun build. La home e le app usano le parti comuni del [nucleo](https://github.com/prof-pedrelli/nucleo), caricate dal suo sito; fa eccezione `session.js`, ancora copiato.
 
 **Sito pubblicato:** https://prof-pedrelli.github.io/circuiti/
 
@@ -11,8 +11,10 @@ Suite di web app per allenarsi sui concetti base dei circuiti elettrici (breadbo
 - `apps.js` – serie e app della home, nel formato di Logica Lab (`gruppo`, `livello`, `breve`, `icon`, `pubblicata`, stato `ready`/`soon`)
 - `shared/js/suite.js` – identità della suite per il nucleo (`chiave: 'circuiti'`, da non cambiare); la caricano la home e le app 01 e 02; `shared/css/home-adatta.css` – colori e classi che la home comune si aspetta
 - `shared/css` – colori e componenti comuni (`tokens.css`, `components.css`)
-- `shared/css/temi-suite.css` – i colori dei temi, **copiato dal nucleo** (`v1/css/temi-suite.css`; non si modifica qui); `temi.css` li collega a Circuiti
-- `shared/js/temi.js` – tema e finestra «Personalizza» (test: `node shared/js/temi.test.js`)
+- I colori dei temi arrivano **dal nucleo** (`v1/css/temi-suite.css`) in tutte le pagine; `shared/css/temi.css` li collega a Circuiti
+- Le app 01 e 02 caricano dal nucleo anche `levels.js`, `messages.js` e `tiles-core.js` (`v1/js/`); `session.js` è ancora una copia, in `shared/core/`
+- `shared/core/{levels,messages,tiles-core}.js` e `shared/css/temi-suite.css` – copie non più usate dalle pagine: restano solo per tornare indietro, e prima di riusarle va controllato che siano uguali al nucleo
+- `shared/js/temi.js` – tema e finestra «Personalizza» (test: `node shared/js/temi.test.js`, che dice anche se i colori sono una copia o arrivano dal nucleo)
 - `shared/js` – moduli comuni: `settings.js` (impostazioni di suite, compatibili con le app esistenti), `progress.js` (progressi), `feedback.js` (messaggi gentili), `ui.js` (header, barra dei gradi di difficoltà, caricamento JSON)
 - `apps/_template` – modello da copiare per una nuova app
 - `apps/NN-nome` – una cartella per app (`index.html`, `style.css`, `app.js`, `levels.json`)
@@ -73,7 +75,7 @@ Sessioni e impostazioni stanno nel `localStorage` del browser, separato per ogni
 
 ## Provarla in locale
 
-`levels.json` e i moduli usano `fetch`/ES modules, quindi serve un server: `python3 -m http.server` e apri `http://localhost:8000`. Su Netlify funziona direttamente (nessuna build).
+`levels.json` e i moduli usano `fetch`/ES modules, quindi serve un server: `python3 -m http.server` e apri `http://localhost:8000`. Serve anche la rete, per le parti che arrivano dal nucleo. Su Netlify funziona direttamente (nessuna build).
 
 ## Convenzioni delle app esistenti
 
