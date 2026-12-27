@@ -17,14 +17,14 @@ Repo pubblico. Stato al 27 dicembre 2026. Da leggere insieme al `README.md`. ⚠
 |---|---|
 | `circuiti` (pubblico) | questa suite |
 | `nucleo` (pubblico) | parti comuni delle suite, servite da `/nucleo/v1/` |
-| `logica-lab` (pubblico) | altra suite; contiene `tools/sync-core.js` ⚠ repo non letto |
+| `logica-lab` (pubblico) | altra suite; contiene `tools/sync-core.js`, che aggiorna `shared/core/` |
 | `metaprogetto01` (privato) | decisioni e documenti comuni alle suite; nessun codice |
 
 In `metaprogetto01` si scrive solo nella cartella `circuiti/`, previa mia conferma.
 
 ## Dipendenze
 - **Solo la home usa il nucleo dal vivo:** `home.js` e `home.css`, con `apps.js` (formato di Logica Lab), `shared/js/suite.js` e `shared/css/home-adatta.css`.
-- **App 01 e 02 usano copie in `shared/core/`.** L'originale è nel `nucleo`, anche se l'intestazione dei file dice ancora «copiato da Logica Lab». Il 27 dicembre i quattro file coincidevano con il nucleo, intestazione a parte.
+- **App 01 e 02 usano copie in `shared/core/`.** L'originale è nel `nucleo` (`v1/js/`), come dice l'intestazione dei file. Si aggiornano da `logica-lab`, con `nucleo` accanto: `node tools/sync-core.js ../circuiti`; con `--check` non scrive e dice se sono uguali. Il 27 dicembre lo erano.
 - `shared/css/temi-suite.css` coincide con quello del nucleo, intestazione a parte.
 - **Due elenchi di app, entrambi in `LogicaLab.apps`:** `apps.js` (home, id come `01-breadboard-trainer`) e `shared/js/suite-registry.js` (sessioni, id `trainer` e `connector`).
 - Nessuna API o server: tutto in `localStorage`/`sessionStorage`.
@@ -35,7 +35,6 @@ In `metaprogetto01` si scrive solo nella cartella `circuiti/`, previa mia confer
 - **Prima di sincronizzare `shared/core/`** controlla l'effetto sulle sessioni; dopo, lancia `node shared/js/chiavi.test.js`. Non togliere l'intestazione dei file: `core.test.js` la controlla.
 - **`apps/_template` è superato rispetto a 01 e 02:** non usa `suite-shell.js` né le sessioni, e `progress.js` blocca i gradi in sequenza, contro la regola «sempre aperti».
 - **README in parte vecchio:** «Convenzioni delle app esistenti» (file singoli, CDN, non modificabili) non vale più; «ramo `uniformare-app`» è già unito; Netlify è stato sostituito da GitHub Pages.
-- Il README del `nucleo` dice che Circuiti non lo usa ancora: ora lo usa per la home.
 
 ## Decisioni confermate da me
 | Decisione | Perché |
