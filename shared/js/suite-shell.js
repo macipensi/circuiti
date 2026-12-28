@@ -821,7 +821,7 @@ function completeCurrentLevel() {
   refreshAllUI();
   const lvl = state.currentLevel;
   const solved = state.results.filter((r) => r === 'correct').length;
-  if (window.LogicaLab && LogicaLab.sessionUI && LogicaLab.sessionUI.levelEnd) {
+  if (window.LogicaLab && LogicaLab.session && LogicaLab.sessionUI && LogicaLab.sessionUI.levelEnd) {
     LogicaLab.sessionUI.levelEnd({
       title: APP.levelMeta[lvl].title,
       solved,
@@ -945,7 +945,8 @@ window.addEventListener('DOMContentLoaded', () => {
   applySettingsToDOM();
   bindSuiteEvents();
   if (APP.init) APP.init();
-  if (window.LogicaLab && LogicaLab.sessionUI) {
+  // session.js arriva dal nucleo: se non risponde, l'app parte lo stesso, senza sessioni.
+  if (window.LogicaLab && LogicaLab.session && LogicaLab.sessionUI) {
     LogicaLab.sessionUI.initBanner();
     LogicaLab.sessionUI.mountPanel(document.getElementById('session-panel'));
   }
