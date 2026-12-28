@@ -17,7 +17,7 @@ Repo pubblico. Stato al 28 dicembre 2026. Da leggere insieme al `README.md`. ⚠
 |---|---|
 | `circuiti` (pubblico) | questa suite |
 | `nucleo` (pubblico) | parti comuni delle suite, servite da `/nucleo/v1/` |
-| `logica-lab` (pubblico) | altra suite; contiene `tools/sync-core.js`, che aggiorna `shared/core/` |
+| `logica-lab` (pubblico) | altra suite |
 | `metaprogetto01` (privato) | decisioni e documenti comuni alle suite; nessun codice |
 
 In `metaprogetto01` si scrive solo nella cartella `circuiti/`, previa mia conferma.
@@ -25,8 +25,8 @@ In `metaprogetto01` si scrive solo nella cartella `circuiti/`, previa mia confer
 ## Dipendenze
 - **La home usa dal nucleo dal vivo** `home.js` e `home.css`, con `apps.js` (formato di Logica Lab), `shared/js/suite.js` e `shared/css/home-adatta.css`.
 - **App 01 e 02 caricano dal nucleo dal vivo** `levels.js`, `messages.js`, `tiles-core.js` (dal 27 dicembre 2026) e `session.js` (dal 28 dicembre 2026). Una modifica su `main` del nucleo ci arriva subito.
-- **Copie in `shared/core/`** degli stessi quattro file: non le usa nessuna pagina, servono per tornare indietro e si tolgono al passo 7. L'originale è nel `nucleo` (`v1/js/`). Si aggiornano da `logica-lab`, con `nucleo` accanto: `node tools/sync-core.js ../circuiti`; con `--check` non scrive e dice se sono uguali. Il 28 dicembre lo erano.
-- **Temi:** tutte le pagine caricano `temi-suite.css` dal nucleo. Anche la copia in `shared/css/` resta solo per tornare indietro; `sync-core.js` non la aggiorna. Il 27 dicembre era uguale, intestazione a parte.
+- **Nessuna copia del nucleo:** `shared/core/` e `shared/css/temi-suite.css` sono state tolte il 28 dicembre 2026 (restano nella storia di Git). L'originale è nel `nucleo` (`v1/js/`, `v1/css/`). I test falliscono se una pagina torna a usare una copia.
+- **Temi:** tutte le pagine caricano `temi-suite.css` dal nucleo.
 - **Se il nucleo non risponde** le app 01 e 02 si aprono, ma senza sessioni e senza i colori del tema (`suite-shell.js` controlla che `LogicaLab.session` ci sia; provato il 28 dicembre).
 - **Due elenchi di app, entrambi in `LogicaLab.apps`:** `apps.js` (home, id come `01-breadboard-trainer`) e `shared/js/suite-registry.js` (sessioni, id `trainer` e `connector`).
 - Nessuna API o server: tutto in `localStorage`/`sessionStorage`.
@@ -34,7 +34,7 @@ In `metaprogetto01` si scrive solo nella cartella `circuiti/`, previa mia confer
 ## Trappole
 - **Chiavi dei salvataggi:** le suite stanno sullo stesso indirizzo, quindi ognuna ha chiavi proprie. Circuiti usa `circuiti.*` (sessioni e suggerimenti) e `circuit_suite_*` (impostazioni e tema), mai `logicalab.*`.
 - **`suite.js` va caricato prima di `session.js`:** senza, le sessioni tornano nell'archivio di Logica Lab.
-- **Prima di sincronizzare `shared/core/`** controlla l'effetto sulle sessioni; dopo, lancia `node shared/js/chiavi.test.js`. Non togliere l'intestazione dei file: `core.test.js` la controlla.
+- **Se cambia `session.js` nel nucleo** controlla l'effetto sulle sessioni salvate e lancia `node shared/js/chiavi.test.js`.
 - **`apps/_template` è superato rispetto a 01 e 02:** non usa `suite-shell.js` né le sessioni, e `progress.js` blocca i gradi in sequenza, contro la regola «sempre aperti».
 - **README in parte vecchio:** «Convenzioni delle app esistenti» (file singoli, CDN, non modificabili) non vale più; «ramo `uniformare-app`» è già unito; Netlify è stato sostituito da GitHub Pages.
 
@@ -66,14 +66,12 @@ Ramo separato e unione a `main` dopo il mio ok: ⚠ prassi usata più volte, non
 ```sh
 python3 -m http.server              # poi http://localhost:8000
 node shared/js/temi.test.js
-node shared/core/core.test.js
 node shared/js/chiavi.test.js
 npm install && npm run build        # solo per nuove classi Tailwind (⚠ non provato)
 ```
 - Home e app caricano il nucleo dal sito pubblicato: serve la rete, e le modifiche locali al nucleo non si vedono.
-- Verificato il 27 dicembre (Node 22): i tre test passano. Sul sito pubblicato, app 01 e 02 e Logica Lab tengono sessioni separate, in entrambe le direzioni.
+- Verificato il 28 dicembre (Node 22): i due test passano. Il 27 dicembre, sul sito pubblicato, app 01 e 02 e Logica Lab tengono sessioni separate, in entrambe le direzioni.
 - ⚠ Non provati: uso completo delle app (nel Trainer solo una risposta con un clic, nel Connector solo da codice), PC di scuola, tocco.
-- `chiavi.test.js` funziona con le copie e con il nucleo dal vivo: per i file dal vivo usa la cartella `nucleo` accanto a `circuiti`, se c'è, altrimenti il sito (serve la rete). Scrive quale ha usato.
-- `temi.test.js` dice anche, pagina per pagina, se `temi-suite.css` è la copia o arriva dal nucleo (letto come in `chiavi.test.js`).
-- `core.test.js` controlla solo le copie: ora scrive «ATTENZIONE» al posto di «OK», perché le app non ne usano nessuna. Non è un errore.
+- `chiavi.test.js` legge i file comuni dalla cartella `nucleo` accanto a `circuiti`, se c'è, altrimenti dal sito (serve la rete), e scrive quale ha usato. Fallisce se una pagina, anche `apps/_template`, ne carica una copia.
+- `temi.test.js` fa lo stesso per `temi-suite.css`, in tutte le pagine.
 - I test coprono tema, nucleo e chiavi, non la logica delle due app.

@@ -1,7 +1,7 @@
 /* Circuiti usa solo chiavi proprie, mai quelle di Logica Lab (stesso indirizzo, stesso localStorage): node shared/js/chiavi.test.js
-   Da lanciare dopo ogni sincronizzazione di shared/core/ e dopo ogni pezzo passato al nucleo. Carica gli script nell'ordine scritto
-   nella pagina di ogni app: i file comuni possono essere copie (shared/core/), arrivare dal nucleo dal vivo, o un po' e un po'.
-   Quelli dal vivo si prendono dalla cartella `nucleo` accanto a `circuiti`, se c'è (così si provano anche le modifiche non pubblicate),
+   Da lanciare dopo ogni modifica che tocca gli script delle pagine o i file comuni nel nucleo. Carica gli script nell'ordine scritto
+   nelle pagine delle app 01 e 02. I file comuni devono arrivare dal nucleo: se una pagina qualsiasi ne carica una copia, il test fallisce.
+   Si prendono dalla cartella `nucleo` accanto a `circuiti`, se c'è (così si provano anche le modifiche non pubblicate),
    altrimenti dal sito (serve la rete). Se non si trovano, il test fallisce. */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -23,11 +23,16 @@ const COMUNI = ['levels.js', 'messages.js', 'session.js', 'tiles-core.js'];
 const NUCLEO = 'https://prof-pedrelli.github.io/nucleo/', NUCLEO_QUI = path.join(ROOT, '..', 'nucleo');
 const qui = fs.existsSync(NUCLEO_QUI), scaricati = {};
 const daRete = f => /^(https?:)?\/\//.test(f);
-/* Il nome del file comune, se `f` è la copia in shared/core/ o l'originale nel nucleo; altrimenti ''. */
+const nomeDi = f => f.split(/[\\/]/).pop().replace(/[?#].*$/, '');
+/* Il nome del file comune, se `f` è l'originale nel nucleo; altrimenti ''. */
 function comune(f) {
-  const nome = f.split(/[\\/]/).pop();
-  const suo = f === path.join(ROOT, 'shared', 'core', nome) || (f.startsWith(NUCLEO) && /^v\d+\/js\/[^/]+$/.test(f.slice(NUCLEO.length)));
-  return suo && COMUNI.includes(nome) ? nome : '';
+  const suo = f.startsWith(NUCLEO) && /^v\d+\/js\/[^/]+$/.test(f.slice(NUCLEO.length));
+  return suo && COMUNI.includes(nomeDi(f)) ? nomeDi(f) : '';
+}
+/* Gli script di una pagina, nell'ordine: indirizzo se vengono dalla rete, altrimenti percorso completo. */
+function scriptDi(pagina) {
+  const html = fs.readFileSync(path.join(ROOT, pagina), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  return [...html.matchAll(/<script\b[^>]*?\ssrc=["']([^"']+)["']/g)].map(x => daRete(x[1]) ? x[1] : path.resolve(ROOT, path.dirname(pagina), x[1]));
 }
 async function leggi(f) {
   if (!daRete(f)) return fs.readFileSync(f, 'utf8');
@@ -41,13 +46,11 @@ async function leggi(f) {
 }
 
 async function provaApp(app) {
-  const dir = path.join(ROOT, 'apps', app);
-  const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
-  const script = [...html.matchAll(/<script src="([^"]+)"/g)].map(x => daRete(x[1]) ? x[1] : path.resolve(dir, x[1]));
+  const script = scriptDi('apps/' + app + '/index.html');
   const estranei = script.filter(f => daRete(f) && !f.startsWith(NUCLEO));
   ck(!estranei.length, app + ': script da un indirizzo che non è il nucleo: ' + estranei);
   const volte = COMUNI.map(c => script.filter(f => comune(f) === c).length);
-  COMUNI.forEach((c, i) => ck(volte[i] === 1, app + ': ' + c + ' va caricato una volta sola, dalla copia o dal nucleo (ora ' + volte[i] + ')'));
+  COMUNI.forEach((c, i) => ck(volte[i] === 1, app + ': ' + c + ' va caricato una volta sola, dal nucleo (ora ' + volte[i] + ')'));
   const suite = script.indexOf(path.join(ROOT, 'shared', 'js', 'suite.js'));
   ck(suite >= 0 && suite < script.findIndex(f => comune(f) === 'session.js'), app + ': suite.js va caricato prima di session.js');
   if (volte.some(v => v !== 1)) return;   // senza i file comuni il resto non si può provare
@@ -57,8 +60,7 @@ async function provaApp(app) {
     try { testi.push(await leggi(f)); }
     catch (e) { return ck(false, app + ': non riesco a leggere ' + f + (daRete(f) ? (qui ? ' dalla cartella ' + NUCLEO_QUI : ' dal sito') : '') + ' (' + e.message + ')'); }
   }
-  const vivi = daCaricare.filter(daRete).map(comune);
-  console.log(app + ': ' + (vivi.length ? 'dal nucleo ' + (qui ? '(cartella accanto)' : '(sito pubblicato)') + ' ' + vivi.join(', ') : 'usa solo le copie'));
+  console.log(app + ': dal nucleo ' + (qui ? '(cartella accanto)' : '(sito pubblicato)') + ' ' + daCaricare.filter(daRete).map(comune).join(', '));
 
   const ora = Date.now();
   const altrui = { id: 'll', title: 'Sessione LL', name: '', goal: { type: 'libera' }, startedAt: ora, lastActive: ora, activeMs: 0, entries: [] };
@@ -93,6 +95,12 @@ function js(dir) {
 }
 [...js(path.join(ROOT, 'shared')), ...js(path.join(ROOT, 'apps')), path.join(ROOT, 'index.html'), path.join(ROOT, 'apps.js')].forEach(f =>
   ck(!/['"`]logicalab\./.test(fs.readFileSync(f, 'utf8')), path.relative(ROOT, f) + ': chiave «logicalab.» scritta nel codice'));
+
+/* Nessuna pagina, nemmeno il modello, carica una copia dei file comuni. */
+['index.html', ...fs.readdirSync(path.join(ROOT, 'apps')).map(a => 'apps/' + a + '/index.html').filter(f => fs.existsSync(path.join(ROOT, f)))].forEach(pagina => {
+  const copie = scriptDi(pagina).filter(f => COMUNI.includes(nomeDi(f)) && !comune(f));
+  ck(!copie.length, pagina + ': usa una copia invece del nucleo: ' + copie.map(f => daRete(f) ? f : path.relative(ROOT, f)).join(', '));
+});
 
 (async function () {
   for (const app of ['01-breadboard-trainer', '02-breadboard-connector']) await provaApp(app);

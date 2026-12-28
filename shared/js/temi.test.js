@@ -1,7 +1,6 @@
 /* Test della durata del tema e di dove arrivano i suoi colori: node shared/js/temi.test.js
-   Per ogni pagina dice se temi-suite.css è la copia (shared/css/) o arriva dal nucleo dal vivo: vanno bene entrambe.
-   Fallisce se una pagina non lo carica, lo carica due volte o dopo temi.css, o se il file non si trova o non ha tutti i temi.
-   Il file dal vivo si legge dalla cartella `nucleo` accanto a `circuiti`, se c'è, altrimenti dal sito (serve la rete). */
+   In ogni pagina temi-suite.css deve arrivare dal nucleo. Fallisce se una pagina ne usa una copia, non lo carica, lo carica due volte
+   o dopo temi.css, o se il file non si trova o non ha tutti i temi. Il file si legge dalla cartella `nucleo` accanto a `circuiti`, se c'è, altrimenti dal sito (serve la rete). */
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -39,12 +38,11 @@ ok(pagina().T.get() === 'chiaro' && !('circuit_suite_theme_v1' in m), 'dopo 4 or
 
 /* ---------- Da dove arrivano i colori ---------- */
 const ROOT = path.join(__dirname, '..', '..');
-const COPIA = path.join(ROOT, 'shared', 'css', 'temi-suite.css'), COLLEGA = path.join(ROOT, 'shared', 'css', 'temi.css');
+const COLLEGA = path.join(ROOT, 'shared', 'css', 'temi.css');
 const NUCLEO = 'https://prof-pedrelli.github.io/nucleo/', NUCLEO_QUI = path.join(ROOT, '..', 'nucleo');
 const qui = fs.existsSync(NUCLEO_QUI);
 const vivo = f => f.startsWith(NUCLEO) && /^v\d+\/css\/temi-suite\.css$/.test(f.slice(NUCLEO.length));
 async function leggi(f) {
-  if (!vivo(f)) return fs.readFileSync(f, 'utf8');
   if (qui) return fs.readFileSync(path.join(NUCLEO_QUI, f.slice(NUCLEO.length)), 'utf8');
   const r = await fetch(f, { signal: AbortSignal.timeout(20000) });
   if (!r.ok) throw new Error('risposta ' + r.status);
@@ -56,15 +54,16 @@ async function leggi(f) {
   const usati = new Map();                                   // foglio -> pagine che lo caricano
   pagine.forEach(nome => {
     const html = fs.readFileSync(path.join(ROOT, nome), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
-    const fogli = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)]
+    const fogli = [...html.matchAll(/<link\b[^>]*?\shref=["']([^"']+)["']/g)]
       .map(x => /^(https?:)?\/\//.test(x[1]) ? x[1] : path.resolve(ROOT, path.dirname(nome), x[1]));
-    const suoi = fogli.filter(f => f === COPIA || vivo(f));
-    ok(suoi.length === 1, nome + ': temi-suite.css va caricato una volta sola, dalla copia o dal nucleo (ora ' + suoi.length + ')');
+    const suoi = fogli.filter(vivo), copie = fogli.filter(f => !vivo(f) && /(^|[\\/])temi-suite\.css([?#]|$)/.test(f));
+    ok(!copie.length, nome + ': usa una copia di temi-suite.css invece del nucleo: ' + copie.map(f => /^(https?:)?\/\//.test(f) ? f : path.relative(ROOT, f)).join(', '));
+    ok(suoi.length === 1, nome + ': temi-suite.css va caricato una volta sola, dal nucleo (ora ' + suoi.length + ')');
     ok(suoi.length > 0 && fogli.indexOf(suoi[0]) < fogli.indexOf(COLLEGA), nome + ': temi-suite.css va caricato prima di temi.css');
     suoi.forEach(f => usati.set(f, [...(usati.get(f) || []), nome]));
   });
   for (const [f, chi] of usati) {
-    console.log('temi-suite.css ' + (vivo(f) ? 'dal nucleo ' + (qui ? '(cartella accanto)' : '(sito pubblicato)') : 'dalla copia') + ', ' + chi.length + ' pagine su ' + pagine.length + ': ' +
+    console.log('temi-suite.css ' + 'dal nucleo ' + (qui ? '(cartella accanto)' : '(sito pubblicato)') + ', ' + chi.length + ' pagine su ' + pagine.length + ': ' +
       chi.map(n => n === 'index.html' ? 'home' : n.split('/')[1]).join(', '));
     try {
       const css = await leggi(f);
