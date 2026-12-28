@@ -9,11 +9,12 @@ Suite di web app per allenarsi sui concetti base dei circuiti elettrici (breadbo
 - `index.html` – home della suite: una fila di tasselli per serie, da `home.js` e `home.css` del nucleo (`https://prof-pedrelli.github.io/nucleo/v1/`)
 - `.nojekyll` – file vuoto: GitHub Pages pubblica la cartella così com'è, senza Jekyll (serve per `apps/_template`)
 - `apps.js` – serie e app della home, nel formato di Logica Lab (`gruppo`, `livello`, `breve`, `icon`, `pubblicata`, stato `ready`/`soon`)
-- `shared/js/suite.js` – identità della suite per il nucleo (`chiave: 'circuiti'`, da non cambiare); la caricano la home e le app 01 e 02; `shared/css/home-adatta.css` – colori e classi che la home comune si aspetta
+- `shared/js/suite.js` – identità della suite per il nucleo: nome, motto, `chiaveFile`, logo, esempio e `chiave: 'circuiti'` (da non cambiare); la caricano la home e le app 01 e 02; `shared/css/home-adatta.css` – colori e classi che la home comune si aspetta
 - `shared/css` – colori e componenti comuni (`tokens.css`, `components.css`)
 - I colori dei temi arrivano **dal nucleo** (`v1/css/temi-suite.css`) in tutte le pagine; `shared/css/temi.css` li collega a Circuiti
+- Le app 01 e 02 caricano dal nucleo anche `base.css` e `themes.css` (`v1/css/`), **prima** dei fogli di Circuiti; in cima a `shared/css/suite.css` alcune correzioni lasciano l'aspetto com'era
 - Le app 01 e 02 caricano dal nucleo anche `levels.js`, `messages.js`, `session.js` e `tiles-core.js` (`v1/js/`); se il nucleo non risponde si aprono lo stesso, senza sessioni
-- `shared/js/temi.js` – tema e finestra «Personalizza» (test: `node shared/js/temi.test.js`, che fallisce anche se una pagina usa una copia dei colori invece del nucleo)
+- `shared/js/temi.js` – tema e finestra «Personalizza» (test: `node shared/js/temi.test.js`, che fallisce anche se una pagina usa una copia dei colori invece del nucleo, o se nelle app 01 e 02 `base.css` e `themes.css` mancano o arrivano dopo i fogli di Circuiti)
 - `shared/js` – moduli comuni: `settings.js` (impostazioni di suite, compatibili con le app esistenti), `progress.js` (progressi), `feedback.js` (messaggi gentili), `ui.js` (header, barra dei gradi di difficoltà, caricamento JSON)
 - `apps/_template` – modello da copiare per una nuova app
 - `apps/NN-nome` – una cartella per app (`index.html`, `style.css`, `app.js`, `levels.json`)

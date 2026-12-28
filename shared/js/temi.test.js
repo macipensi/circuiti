@@ -1,4 +1,5 @@
 /* Test della durata del tema e di dove arrivano i suoi colori: node shared/js/temi.test.js
+   Nelle app 01 e 02 anche base.css e themes.css devono arrivare dal nucleo, una volta sola e prima dei fogli di Circuiti.
    In ogni pagina temi-suite.css deve arrivare dal nucleo. Fallisce se una pagina ne usa una copia, non lo carica, lo carica due volte
    o dopo temi.css, o se il file non si trova o non ha tutti i temi. Il file si legge dalla cartella `nucleo` accanto a `circuiti`, se c'è, altrimenti dal sito (serve la rete). */
 'use strict';
@@ -60,6 +61,12 @@ async function leggi(f) {
     ok(!copie.length, nome + ': usa una copia di temi-suite.css invece del nucleo: ' + copie.map(f => /^(https?:)?\/\//.test(f) ? f : path.relative(ROOT, f)).join(', '));
     ok(suoi.length === 1, nome + ': temi-suite.css va caricato una volta sola, dal nucleo (ora ' + suoi.length + ')');
     ok(suoi.length > 0 && fogli.indexOf(suoi[0]) < fogli.indexOf(COLLEGA), nome + ': temi-suite.css va caricato prima di temi.css');
+    if (/^apps\/0[12]-/.test(nome)) ['base.css', 'themes.css'].forEach(c => {
+      const dove = fogli.map((f, i) => path.basename(f.replace(/[?#].*$/, '')) === c ? i : -1).filter(i => i >= 0);
+      ok(dove.length === 1 && fogli[dove[0]] === NUCLEO + 'v1/css/' + c, nome + ': ' + c + ' va caricato una volta sola, dal nucleo');
+      const primo = fogli.findIndex(f => !/^(https?:)?\/\//.test(f));
+      ok(dove.length > 0 && dove.every(i => i < primo), nome + ': ' + c + ' va caricato prima dei fogli di Circuiti');
+    });
     suoi.forEach(f => usati.set(f, [...(usati.get(f) || []), nome]));
   });
   for (const [f, chi] of usati) {

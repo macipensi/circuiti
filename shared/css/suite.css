@@ -5,6 +5,13 @@ body {
   color: #0f172a;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
+/* Correzioni a base.css e themes.css del nucleo (caricati prima di questo foglio): senza, cambierebbero
+   grandezza del testo, interlinea dei titoli, colore dei link al passaggio del mouse e controlli in alto contrasto. */
+body { font-size: 1rem; line-height: inherit; }
+h1, h2, h3 { line-height: inherit; }
+a.text-white:hover { color: #ffffff; }
+a.text-indigo-700:hover { color: #4338ca; }
+:root.suite-high-contrast { color-scheme: light; }
 .font-mono-code { font-family: 'JetBrains Mono', monospace; }
 
 /* Preferenze comuni (classi sull'elemento <html>) */
