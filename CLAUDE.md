@@ -25,6 +25,7 @@ In `metaprogetto01` si scrive solo nella cartella `circuiti/`, previa mia confer
 ## Dipendenze
 - **La home usa dal nucleo dal vivo** `home.js` e `home.css`, con `apps.js` (formato di Logica Lab), `shared/js/suite.js` e `shared/css/home-adatta.css`.
 - **App 01 e 02 caricano dal nucleo dal vivo** `levels.js`, `messages.js`, `tiles-core.js` (dal 27 dicembre 2026) e `session.js` (dal 28 dicembre 2026). Una modifica su `main` del nucleo ci arriva subito.
+- **Base comune (dal 28 dicembre 2026):** le app 01 e 02 caricano dal nucleo anche `base.css` e `themes.css`, prima dei fogli di Circuiti. `shared/css/suite.css` corregge ciò che cambierebbe l'aspetto (testo, titoli, link, controlli in alto contrasto). `settings.js` del nucleo non è ancora caricato: tema e impostazioni restano di Circuiti.
 - **Nessuna copia del nucleo:** `shared/core/` e `shared/css/temi-suite.css` sono state tolte il 28 dicembre 2026 (restano nella storia di Git). L'originale è nel `nucleo` (`v1/js/`, `v1/css/`). I test falliscono se una pagina torna a usare una copia.
 - **Temi:** tutte le pagine caricano `temi-suite.css` dal nucleo.
 - **Se il nucleo non risponde** le app 01 e 02 si aprono, ma senza sessioni e senza i colori del tema (`suite-shell.js` controlla che `LogicaLab.session` ci sia; provato il 28 dicembre).
@@ -34,6 +35,8 @@ In `metaprogetto01` si scrive solo nella cartella `circuiti/`, previa mia confer
 ## Trappole
 - **Chiavi dei salvataggi:** le suite stanno sullo stesso indirizzo, quindi ognuna ha chiavi proprie. Circuiti usa `circuiti.*` (sessioni e suggerimenti) e `circuit_suite_*` (impostazioni e tema), mai `logicalab.*`.
 - **`suite.js` va caricato prima di `session.js`:** senza, le sessioni tornano nell'archivio di Logica Lab.
+- **`base.css` e `themes.css` vanno prima dei fogli di Circuiti:** dopo, ne cambierebbero l'aspetto. Una modifica a questi due file nel nucleo arriva subito alle app 01 e 02.
+- **«Meno movimento» nel sistema operativo:** `base.css` ferma tutte le animazioni, anche i fori che pulsano. È voluto.
 - **Se cambia `session.js` nel nucleo** controlla l'effetto sulle sessioni salvate e lancia `node shared/js/chiavi.test.js`.
 - **`apps/_template` è superato rispetto a 01 e 02:** non usa `suite-shell.js` né le sessioni, e `progress.js` blocca i gradi in sequenza, contro la regola «sempre aperti».
 - **README in parte vecchio:** «Convenzioni delle app esistenti» (file singoli, CDN, non modificabili) non vale più; «ramo `uniformare-app`» è già unito; Netlify è stato sostituito da GitHub Pages.
@@ -73,5 +76,5 @@ npm install && npm run build        # solo per nuove classi Tailwind (⚠ non pr
 - Verificato il 28 dicembre (Node 22): i due test passano. Il 27 dicembre, sul sito pubblicato, app 01 e 02 e Logica Lab tengono sessioni separate, in entrambe le direzioni.
 - ⚠ Non provati: uso completo delle app (nel Trainer solo una risposta con un clic, nel Connector solo da codice), PC di scuola, tocco.
 - `chiavi.test.js` legge i file comuni dalla cartella `nucleo` accanto a `circuiti`, se c'è, altrimenti dal sito (serve la rete), e scrive quale ha usato. Fallisce se una pagina, anche `apps/_template`, ne carica una copia.
-- `temi.test.js` fa lo stesso per `temi-suite.css`, in tutte le pagine.
+- `temi.test.js` fa lo stesso per `temi-suite.css`, in tutte le pagine, e per `base.css` e `themes.css` nelle app 01 e 02 (anche l'ordine).
 - I test coprono tema, nucleo e chiavi, non la logica delle due app.

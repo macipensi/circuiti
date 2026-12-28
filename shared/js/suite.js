@@ -2,4 +2,11 @@
    che la caricano prima di session.js (nucleo): da qui nascono le chiavi delle sessioni (`circuiti.*`).
    `chiave` separa i salvataggi delle suite (stanno allo stesso indirizzo) e non va cambiata. */
 window.LogicaLab = window.LogicaLab || {};
-LogicaLab.suite = { nome: 'Circuiti', chiave: 'circuiti' };
+LogicaLab.suite = {
+  nome: 'Circuiti',
+  motto: 'leggere, collegare e capire i circuiti',
+  chiave: 'circuiti',
+  chiaveFile: 'circuiti',
+  logo: null,
+  esempio: { titolo: 'Breadboard Connector', pulsante: 'Verifica' }
+};
