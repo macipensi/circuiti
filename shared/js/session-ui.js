@@ -1,5 +1,5 @@
 /* Suite Circuiti – interfaccia delle sessioni di allenamento (Tailwind).
-   Il modello (obiettivo, 4 ore, pausa, schemi registrati) è nel nucleo comune: shared/core/session.js.
+   Il modello (obiettivo, 4 ore, pausa, schemi registrati) è nel nucleo comune: v1/js/session.js.
    Qui ci sono solo: gli avvisi (pausa da riprendere, obiettivo raggiunto: stanno dentro la scheda a sinistra), la finestra
    «Inizia una sessione», la scheda nella fascia a sinistra (con la fila di tessere) e il Resoconto di allenamento (anteprima
    su canvas e PNG). Tutto ciò che scrive l'utente (nome,
