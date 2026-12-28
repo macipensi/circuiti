@@ -11,58 +11,33 @@
 const QUESTIONS_PER_LEVEL = 20;
 const LEVEL_IDS = Object.keys(APP.levelMeta).map(Number).sort((a, b) => a - b);
 const NUM_LEVELS = LEVEL_IDS.length;
-const SUITE_SETTINGS_KEY = 'circuit_suite_common_settings_v1';
 
-const DEFAULT_SUITE_SETTINGS = {
-  soundEnabled: true,
-  fontScale: 'normal',
-  highContrast: false,
-  reducedMotion: false,
-  showShortcuts: true
-};
-
-// Impostazioni di app comuni a tutte le app (l'app può aggiungerne altre)
-const COMMON_APP_DEFAULTS = {
-  showTraces: true,
-  showCoords: true,
-  showCount: true,
-  showHint: true,
-  showExample: true,
-  allowDefer: true
-};
-
-// Vecchi nomi dei campi (versioni precedenti delle app) -> nomi attuali
-const LEGACY_KEYS = {
-  textSize: 'fontScale', reduceMotion: 'reducedMotion', showKbdHints: 'showShortcuts',
-  showTracesAfterAnswer: 'showTraces', showXrayTraces: 'showTraces',
-  showCoordsText: 'showCoords', showCoordinates: 'showCoords',
-  showWireCount: 'showCount', showComponentCount: 'showCount',
-  showBoardHint: 'showHint', showExampleOnError: 'showExample', allowDeferQuestions: 'allowDefer'
-};
-
-function readStored(key) {
-  try {
-    const raw = JSON.parse(localStorage.getItem(key)) || {};
-    const out = { ...raw };
-    Object.keys(LEGACY_KEYS).forEach((old) => {
-      if (old in raw && !(LEGACY_KEYS[old] in raw)) out[LEGACY_KEYS[old]] = raw[old];
-    });
-    return out;
-  } catch (e) {
-    return {};
-  }
+/* Impostazioni di Circuiti: ciò che il nucleo non ha. Si registrano con registerLocal() e compaiono nel dialog [finestra]
+   Impostazioni del nucleo, nel tab [scheda] «Solo per questa app»; ogni app ha le proprie. L'app può aggiungerne altre
+   con APP.extraSettings, nello stesso formato (vedi settings.js nel nucleo). */
+const APP_FIELDS = [
+  { id: 'soundEnabled', section: 'Suoni e tastiera', label: 'Suoni delle risposte', type: 'checkbox', default: true, help: 'Si accendono e si spengono anche dal pulsante «Audio» in alto.' },
+  { id: 'showShortcuts', label: 'Scorciatoie da tastiera', type: 'checkbox', default: true, help: 'Mostra i tasti rapidi sui pulsanti.' },
+  { id: 'showTraces', section: 'Durante la prova', label: 'Piste interne dopo la risposta', type: 'checkbox', default: true, help: 'Mostra la vista a raggi X dei nodi.' },
+  { id: 'showCoords', label: 'Coordinate testuali A e B', type: 'checkbox', default: true, help: 'Mostra i riquadri con la sigla del foro (es. 3d).' },
+  { id: 'showCount', label: 'Contatore componenti', type: 'checkbox', default: true, help: 'Mostra quanti componenti sono presenti.' },
+  { id: 'showHint', label: 'Promemoria breadboard', type: 'checkbox', default: true, help: 'Legenda delle piste sotto la tavola.' },
+  { id: 'showExample', label: 'Mostra aiuto in caso di svista', type: 'checkbox', default: true, help: 'Spiega o suggerisce la soluzione dopo l\'errore.' },
+  { id: 'allowDefer', label: 'Prove in sospeso', type: 'checkbox', default: true, help: 'Consente di rimandare una prova alla fine del grado di difficoltà.' },
+  ...(APP.extraSettings || [])
+];
+// settings.js arriva dal nucleo: se non risponde valgono i valori iniziali.
+const SETTINGS = window.LogicaLab && LogicaLab.settings;
+if (SETTINGS) {
+  SETTINGS.registerLocal(APP.id, APP_FIELDS);
+  // Voci comuni che in Circuiti per ora non hanno effetto: non si mostrano.
+  SETTINGS.GLOBAL_FIELDS.filter((f) => ['showTimer', 'cornice', 'suoniSessione'].includes(f.id)).forEach((f) => { f.when = () => false; });
 }
-
-function writeStored(key, data) {
-  try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) { /* storage non disponibile */ }
+const appSettings = {};
+function leggiImpostazioni() {
+  APP_FIELDS.forEach((f) => { appSettings[f.id] = SETTINGS ? SETTINGS.getLocal(APP.id, f.id) : f.default; });
 }
-
-const APP_DEFAULTS = { ...COMMON_APP_DEFAULTS, ...(APP.appDefaults || {}) };
-const APP_SETTINGS_KEY = APP.settingsKey;
-let suiteSettings = { ...DEFAULT_SUITE_SETTINGS, ...readStored(SUITE_SETTINGS_KEY) };
-// Il nome non sta più nelle impostazioni (versioni precedenti): ora appartiene alla sessione, come in Logica Lab.
-if ('studentName' in suiteSettings) { delete suiteSettings.studentName; writeStored(SUITE_SETTINGS_KEY, suiteSettings); }
-let appSettings = { ...APP_DEFAULTS, ...readStored(APP_SETTINGS_KEY) };
+leggiImpostazioni();
 
 /* -------------------------------------------------------------------------
  * Stato
@@ -87,7 +62,7 @@ const currentQuestion = () => state.questions[state.questionIndex];
 let audioCtx = null;
 
 function playTone(type) {
-  if (!suiteSettings.soundEnabled) return;
+  if (!appSettings.soundEnabled) return;
   try {
     if (!audioCtx) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -137,45 +112,7 @@ function playTone(type) {
 /* -------------------------------------------------------------------------
  * Pagina (HTML comune)
  * ---------------------------------------------------------------------- */
-function settingControl(item) {
-  const id = 'set-app-' + item.key;
-  if (item.type === 'select') {
-    return `
-      <div class="flex items-center justify-between gap-3">
-        <div>
-          <div class="text-xs font-semibold text-slate-800">${item.label}</div>
-          <div class="text-[11px] text-slate-500">${item.desc || ''}</div>
-        </div>
-        <select id="${id}" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold">
-          ${item.options.map((o) => `<option value="${o[0]}">${o[1]}</option>`).join('')}
-        </select>
-      </div>`;
-  }
-  return `
-    <label class="flex items-center justify-between gap-3 cursor-pointer">
-      <div>
-        <div class="text-xs font-semibold text-slate-800">${item.label}</div>
-        <div class="text-[11px] text-slate-500">${item.desc || ''}</div>
-      </div>
-      <input id="${id}" type="checkbox" class="w-4 h-4 accent-indigo-600 rounded" />
-    </label>`;
-}
-
-// Elenco completo delle impostazioni di app: comuni + specifiche
-function appSettingItems() {
-  const common = [
-    { key: 'showTraces', type: 'toggle', label: 'Piste interne dopo la risposta', desc: 'Mostra la vista a raggi X dei nodi' },
-    { key: 'showCoords', type: 'toggle', label: 'Coordinate testuali A e B', desc: 'Mostra i riquadri con la sigla del foro (es. 3d)' },
-    { key: 'showCount', type: 'toggle', label: 'Contatore componenti', desc: 'Mostra quanti componenti sono presenti' },
-    { key: 'showHint', type: 'toggle', label: 'Promemoria breadboard', desc: 'Legenda delle piste sotto la tavola' },
-    { key: 'showExample', type: 'toggle', label: 'Mostra aiuto in caso di svista', desc: 'Spiega o suggerisce la soluzione dopo l\'errore' },
-    { key: 'allowDefer', type: 'toggle', label: 'Prove in sospeso', desc: 'Consente di rimandare una prova alla fine del grado di difficoltà' }
-  ];
-  return [...common, ...(APP.extraSettings || [])];
-}
-
 function buildPage() {
-  const appItems = appSettingItems();
   document.title = APP.name + ' — ' + APP.tagline;
   document.getElementById('suite-root').innerHTML = `
   <!-- BARRA SUPERIORE -->
@@ -365,85 +302,6 @@ function buildPage() {
       </div>
     </div>
   </div>
-
-  <!-- MODALE IMPOSTAZIONI -->
-  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-3xl w-full border border-slate-200 shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
-      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
-        <div>
-          <h3 class="font-extrabold text-base text-slate-900">Impostazioni Suite & Applicazione</h3>
-          <p class="text-xs text-slate-500">Le preferenze a sinistra sono condivise con tutte le app della suite</p>
-        </div>
-        <button type="button" data-close-modal="modal-settings" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center font-bold">✕</button>
-      </div>
-      <div class="p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div class="rounded-2xl border border-indigo-200 bg-indigo-50/40 p-4 space-y-4">
-          <div class="flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-600 text-white">SUITE</span>
-            <h4 class="font-bold text-sm text-slate-900">Comuni a tutte le app</h4>
-          </div>
-
-          <!-- Chi si allena: uno studente o una coppia (il blocco si monta da session-ui.js) -->
-          <div id="set-who"></div>
-
-          <label class="flex items-center justify-between gap-3 cursor-pointer">
-            <div>
-              <div class="text-xs font-semibold text-slate-800">Effetti sonori</div>
-              <div class="text-[11px] text-slate-500">Feedback acustico sintetizzato</div>
-            </div>
-            <input id="set-sound" type="checkbox" class="w-4 h-4 accent-indigo-600 rounded" />
-          </label>
-
-          <div class="flex items-center justify-between gap-3">
-            <div>
-              <div class="text-xs font-semibold text-slate-800">Dimensione testo</div>
-              <div class="text-[11px] text-slate-500">Leggibilità interfaccia</div>
-            </div>
-            <select id="set-text-size" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold">
-              <option value="normal">Normale</option>
-              <option value="large">Grande</option>
-            </select>
-          </div>
-
-          <label class="flex items-center justify-between gap-3 cursor-pointer">
-            <div>
-              <div class="text-xs font-semibold text-slate-800">Alto contrasto</div>
-              <div class="text-[11px] text-slate-500">Bordi più nitidi e sfondo bianco</div>
-            </div>
-            <input id="set-high-contrast" type="checkbox" class="w-4 h-4 accent-indigo-600 rounded" />
-          </label>
-
-          <label class="flex items-center justify-between gap-3 cursor-pointer">
-            <div>
-              <div class="text-xs font-semibold text-slate-800">Riduci animazioni</div>
-              <div class="text-[11px] text-slate-500">Disattiva impulsi e transizioni</div>
-            </div>
-            <input id="set-reduce-motion" type="checkbox" class="w-4 h-4 accent-indigo-600 rounded" />
-          </label>
-
-          <label class="flex items-center justify-between gap-3 cursor-pointer">
-            <div>
-              <div class="text-xs font-semibold text-slate-800">Suggerimenti tastiera</div>
-              <div class="text-[11px] text-slate-500">Mostra tasti rapidi sui pulsanti</div>
-            </div>
-            <input id="set-kbd-hints" type="checkbox" class="w-4 h-4 accent-indigo-600 rounded" />
-          </label>
-        </div>
-        <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-4">
-          <div class="flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-600 text-white">APP</span>
-            <h4 class="font-bold text-sm text-slate-900">Specifica: ${APP.name}</h4>
-          </div>
-          ${appItems.map(settingControl).join('')}
-        </div>
-      </div>
-      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between shrink-0">
-        <button id="btn-reset-settings" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-800 underline">Ripristina predefiniti</button>
-        <button type="button" data-close-modal="modal-settings" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 transition">Chiudi</button>
-      </div>
-    </div>
-  </div>
-
   `;
 }
 
@@ -451,27 +309,21 @@ function buildPage() {
  * Impostazioni
  * ---------------------------------------------------------------------- */
 function applySettingsToDOM() {
-  const html = document.documentElement;
-  html.classList.toggle('suite-font-large', suiteSettings.fontScale === 'large');
-  html.classList.toggle('suite-high-contrast', Boolean(suiteSettings.highContrast));
-  html.classList.toggle('suite-reduced-motion', Boolean(suiteSettings.reducedMotion));
-  html.classList.toggle('suite-hide-shortcuts', !suiteSettings.showShortcuts);
+  const comune = (id) => (SETTINGS ? SETTINGS.getGlobal(id) : '');
+  document.documentElement.classList.toggle('suite-testo-ampio',
+    Number(comune('fontScale')) > 1 || comune('font') === 'dislessia' || comune('spazi') === 'ampia');
+  document.documentElement.classList.toggle('suite-hide-shortcuts', !appSettings.showShortcuts);
+  document.getElementById('audio-icon').textContent = appSettings.soundEnabled ? '🔊' : '🔇';
+  document.getElementById('audio-label').textContent = appSettings.soundEnabled ? 'Audio ON' : 'Audio OFF';
+}
 
-  document.getElementById('audio-icon').textContent = suiteSettings.soundEnabled ? '🔊' : '🔇';
-  document.getElementById('audio-label').textContent = suiteSettings.soundEnabled ? 'Audio ON' : 'Audio OFF';
-
-  document.getElementById('set-sound').checked = Boolean(suiteSettings.soundEnabled);
-  document.getElementById('set-text-size').value = suiteSettings.fontScale || 'normal';
-  document.getElementById('set-high-contrast').checked = Boolean(suiteSettings.highContrast);
-  document.getElementById('set-reduce-motion').checked = Boolean(suiteSettings.reducedMotion);
-  document.getElementById('set-kbd-hints').checked = Boolean(suiteSettings.showShortcuts);
-
-  appSettingItems().forEach((item) => {
-    const el = document.getElementById('set-app-' + item.key);
-    if (!el) return;
-    if (item.type === 'select') el.value = String(appSettings[item.key]);
-    else el.checked = Boolean(appSettings[item.key]);
-  });
+/* Apre un dialog [finestra] del nucleo; se il nucleo non ha risposto, lo dice. */
+function apriDalNucleo(nome, apri) {
+  const LL = window.LogicaLab || {};
+  if (LL.settings && LL.ui && LL.personalizza) return apri(LL);
+  const nota = document.getElementById('action-note');
+  nota.textContent = '«' + nome + '» adesso non si può aprire: controlla la connessione e ricarica la pagina.';
+  nota.hidden = false;
 }
 
 /* -------------------------------------------------------------------------
@@ -496,7 +348,7 @@ function renderSidebar() {
       let content = `<span>${idx + 1}</span>`;
       let titleAttr = `Prova ${idx + 1}`;
       if (res === 'correct') {
-        cls = 'bg-emerald-500 text-white border-emerald-600';
+        cls = 'prova-giusta bg-emerald-500 text-white border-emerald-600';
         content = '<span aria-hidden="true">✓</span>';
         titleAttr += ' · Completata';
       } else if (res === 'wrong') {
@@ -663,7 +515,7 @@ function renderFeedbackBox() {
   let body = fb.bodyHTML;
 
   if (fb.ok) {
-    box.className = 'rounded-2xl border border-emerald-200 bg-emerald-50/90 p-3.5 text-xs text-emerald-900 space-y-2';
+    box.className = 'esito-giusto rounded-2xl border border-emerald-200 bg-emerald-50/90 p-3.5 text-xs text-emerald-900 space-y-2';
   } else {
     // Palette gentile indaco: mai rosso
     box.className = 'rounded-2xl border border-indigo-200 bg-indigo-50/90 p-3.5 text-xs text-indigo-950 space-y-2';
@@ -838,13 +690,11 @@ function completeCurrentLevel() {
 /* -------------------------------------------------------------------------
  * Eventi comuni
  * ---------------------------------------------------------------------- */
-const MODAL_IDS = ['modal-rules', 'modal-settings', 'modal-intro'];
-const anyModalOpen = () => MODAL_IDS.some((id) => !document.getElementById(id).classList.contains('hidden')) || Boolean(document.querySelector('[data-suite-modal]'));
+const MODAL_IDS = ['modal-rules', 'modal-intro'];
+const anyModalOpen = () => MODAL_IDS.some((id) => !document.getElementById(id).classList.contains('hidden')) || Boolean(document.querySelector('[data-suite-modal], dialog[open]'));
 
 function bindSuiteEvents() {
   const $ = (id) => document.getElementById(id);
-  const saveSuite = () => writeStored(SUITE_SETTINGS_KEY, suiteSettings);
-  const saveApp = () => writeStored(APP_SETTINGS_KEY, appSettings);
 
   $('btn-verify').addEventListener('click', () => APP.verify());
   $('btn-defer').addEventListener('click', deferCurrentQuestion);
@@ -857,56 +707,22 @@ function bindSuiteEvents() {
 
   $('btn-rules').addEventListener('click', () => $('modal-rules').classList.remove('hidden'));
   $('btn-audio').addEventListener('click', () => {
-    suiteSettings.soundEnabled = !suiteSettings.soundEnabled;
-    saveSuite();
-    applySettingsToDOM();
-    if (suiteSettings.soundEnabled) playTone('click');
+    const acceso = !appSettings.soundEnabled;
+    if (SETTINGS) SETTINGS.set('local', APP.id, 'soundEnabled', acceso);      // l'evento qui sotto aggiorna la pagina
+    else { appSettings.soundEnabled = acceso; applySettingsToDOM(); }
+    if (acceso) playTone('click');
   });
-  $('btn-theme').addEventListener('click', () => window.Temi.open());
-  $('btn-settings').addEventListener('click', () => {
+  $('btn-theme').addEventListener('click', () => apriDalNucleo('Personalizza', (LL) => LL.personalizza.open()));
+  $('btn-settings').addEventListener('click', () => apriDalNucleo('Impostazioni', (LL) => LL.settings.open(APP.id)));
+  document.addEventListener('logicalab:settings', (e) => {
+    leggiImpostazioni();
     applySettingsToDOM();
-    $('modal-settings').classList.remove('hidden');
+    if (e.detail.appId !== APP.id) return;                 // le impostazioni comuni le applica il nucleo
+    if (e.detail.id !== 'soundEnabled' && e.detail.id !== 'showShortcuts') refreshAllUI();
   });
   $('btn-intro-ok').addEventListener('click', () => $('modal-intro').classList.add('hidden'));
   document.querySelectorAll('[data-close-modal]').forEach((btn) => {
     btn.addEventListener('click', () => $(btn.getAttribute('data-close-modal')).classList.add('hidden'));
-  });
-
-  // Impostazioni comuni
-  const LL = window.LogicaLab;
-  if (LL && LL.sessionUI && LL.sessionUI.whoBlock && LL.session && LL.session.getWho) {
-    const who = LL.sessionUI.whoBlock({
-      idp: 'set', legend: 'Chi si allena', value: LL.session.getWho(),
-      help: 'Serve solo per scrivere il nome sul resoconto e sui Traguardi. Vale per la sessione in corso (scrivere un nome ne inizia una) e sparisce quando la sessione finisce.',
-      onChange: (w) => LL.session.setWho(w)
-    });
-    $('set-who').appendChild(who.el);
-    document.addEventListener('logicalab:session', () => who.set(LL.session.getWho()));
-  }
-  $('set-sound').addEventListener('change', (e) => { suiteSettings.soundEnabled = e.target.checked; saveSuite(); applySettingsToDOM(); });
-  $('set-text-size').addEventListener('change', (e) => { suiteSettings.fontScale = e.target.value; saveSuite(); applySettingsToDOM(); });
-  $('set-high-contrast').addEventListener('change', (e) => { suiteSettings.highContrast = e.target.checked; saveSuite(); applySettingsToDOM(); });
-  $('set-reduce-motion').addEventListener('change', (e) => { suiteSettings.reducedMotion = e.target.checked; saveSuite(); applySettingsToDOM(); });
-  $('set-kbd-hints').addEventListener('change', (e) => { suiteSettings.showShortcuts = e.target.checked; saveSuite(); applySettingsToDOM(); });
-
-  // Impostazioni di app
-  appSettingItems().forEach((item) => {
-    const input = $('set-app-' + item.key);
-    input.addEventListener('change', (e) => {
-      appSettings[item.key] = item.type === 'select' ? Number(e.target.value) : e.target.checked;
-      saveApp();
-      applySettingsToDOM();
-      refreshAllUI();
-    });
-  });
-
-  $('btn-reset-settings').addEventListener('click', () => {
-    suiteSettings = { ...DEFAULT_SUITE_SETTINGS };
-    appSettings = { ...APP_DEFAULTS };
-    saveSuite();
-    saveApp();
-    applySettingsToDOM();
-    refreshAllUI();
   });
 
   // Cambio di livello: i livelli sono sempre aperti, si può andare dove si vuole

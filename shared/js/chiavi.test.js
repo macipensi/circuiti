@@ -19,7 +19,7 @@ function archivio(iniziale) {
 }
 const diLogicaLab = k => /^logicalab/.test(k);
 
-const COMUNI = ['levels.js', 'messages.js', 'session.js', 'tiles-core.js'];
+const COMUNI = ['settings.js', 'levels.js', 'messages.js', 'session.js', 'tiles-core.js'];
 const NUCLEO = 'https://prof-pedrelli.github.io/nucleo/', NUCLEO_QUI = path.join(ROOT, '..', 'nucleo');
 const qui = fs.existsSync(NUCLEO_QUI), scaricati = {};
 const daRete = f => /^(https?:)?\/\//.test(f);
@@ -52,7 +52,7 @@ async function provaApp(app) {
   const volte = COMUNI.map(c => script.filter(f => comune(f) === c).length);
   COMUNI.forEach((c, i) => ck(volte[i] === 1, app + ': ' + c + ' va caricato una volta sola, dal nucleo (ora ' + volte[i] + ')'));
   const suite = script.indexOf(path.join(ROOT, 'shared', 'js', 'suite.js'));
-  ck(suite >= 0 && suite < script.findIndex(f => comune(f) === 'session.js'), app + ': suite.js va caricato prima di session.js');
+  ['settings.js', 'session.js'].forEach(c => ck(suite >= 0 && suite < script.findIndex(f => comune(f) === c), app + ': suite.js va caricato prima di ' + c));
   if (volte.some(v => v !== 1)) return;   // senza i file comuni il resto non si può provare
 
   const daCaricare = script.filter(f => comune(f) || /shared[\\/]js[\\/](suite|suite-registry|level-hints)\.js$/.test(f)), testi = [];
@@ -64,13 +64,19 @@ async function provaApp(app) {
 
   const ora = Date.now();
   const altrui = { id: 'll', title: 'Sessione LL', name: '', goal: { type: 'libera' }, startedAt: ora, lastActive: ora, activeMs: 0, entries: [] };
-  const datiLL = { 'logicalab.sessions.v2': JSON.stringify({ sessions: [altrui], last: 'll' }), 'logicalab.sessions.count.v1': '{}' };
+  const datiLL = { 'logicalab.settings.v1': '{"global":{"contrasto":true}}', 'logicalab.tema.v1': '{"id":"scuro","at":' + ora + ',"activity":null}',
+     'logicalab.sessions.v2': JSON.stringify({ sessions: [altrui], last: 'll' }), 'logicalab.sessions.count.v1': '{}' };
   const schedaLL = { 'logicalab.session.tab': 'll', 'logicalab.hints.v1': '{"warned":{"x":1}}' };
   const loc = archivio(datiLL), tab = archivio(schedaLL);
   const ctx = { localStorage: loc, sessionStorage: tab, CustomEvent: function (t) { this.type = t; }, addEventListener() {}, setInterval() { return 0; },
-    document: { hidden: false, addEventListener() {}, dispatchEvent() {} } };
+    document: { documentElement: { dataset: {}, style: { setProperty() {} } }, hidden: false, addEventListener() {}, dispatchEvent() {} } };
   ctx.window = ctx; vm.createContext(ctx);
   daCaricare.forEach((f, i) => vm.runInContext(testi[i], ctx, { filename: f }));
+
+  const I = ctx.LogicaLab.settings;
+  ck(I.getGlobal('contrasto') === false && I.getTema() === 'chiaro', app + ': le impostazioni e il tema di Logica Lab non si devono vedere');
+  I.setTema('caldo'); I.set('global', null, 'fontScale', '1.3'); I.registerLocal('prova', [{ id: 'x', type: 'checkbox', default: true }]); I.set('local', 'prova', 'x', false);
+  ck(I.getTema() === 'caldo' && I.getGlobal('fontScale') === '1.3' && I.getLocal('prova', 'x') === false, app + ': tema e impostazioni si salvano');
 
   const S = ctx.LogicaLab.session, id = ctx.LogicaLab.apps[0].id;
   ck(S.list().length === 0, app + ': la sessione di Logica Lab non si deve vedere');
@@ -83,7 +89,7 @@ async function provaApp(app) {
   ck(S.list().length === 1 && S.summary().total === 1, app + ': la sessione di Circuiti funziona');
 
   const usate = [...loc.usate, ...tab.usate];
-  ck(usate.includes('circuiti.sessions.v2') && usate.includes('circuiti.session.tab') && usate.includes('circuiti.hints.v1'), app + ': chiavi attese, usate ' + usate);
+  ck(usate.includes('circuiti.sessions.v2') && usate.includes('circuiti.session.tab') && usate.includes('circuiti.hints.v1') && usate.includes('circuiti.settings.v1') && usate.includes('circuiti.tema.v1'), app + ': chiavi attese, usate ' + usate);
   ck(!usate.some(diLogicaLab), app + ': usa chiavi di Logica Lab: ' + usate.filter(diLogicaLab));
   ck([[datiLL, loc], [schedaLL, tab]].every(([d, a]) => Object.keys(d).every(k => a.m[k] === d[k])), app + ': i dati di Logica Lab restano intatti');
 }

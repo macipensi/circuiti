@@ -864,6 +864,7 @@ function renderResistors(resistors, question) {
         x2: to.x,
         y2: to.y,
         stroke: '#475569',
+        class: 'bb-terminale',
         'stroke-width': 4.4,
         'stroke-linecap': 'round',
       })
@@ -1009,6 +1010,7 @@ function renderWires(wires, question) {
         d: pathD,
         fill: 'none',
         stroke: '#1d4ed8',
+        class: 'bb-filo-bordo',
         'stroke-width': 6.4,
         'stroke-linecap': 'round',
       })
@@ -1019,6 +1021,7 @@ function renderWires(wires, question) {
         d: pathD,
         fill: 'none',
         stroke: '#2563eb',
+        class: 'bb-filo-blu',
         'stroke-width': 4.4,
         'stroke-linecap': 'round',
       })
@@ -1154,8 +1157,6 @@ const APP = {
   name: 'Breadboard Trainer',
   tagline: 'Connessioni elettriche sulla breadboard',
   certTopic: 'connessioni elettriche su breadboard',
-  settingsKey: 'circuit_suite_app_breadboard_v1',
-  appDefaults: {},
   noVerifyButton: true,
   altActions: ['una delle risposte'],
 

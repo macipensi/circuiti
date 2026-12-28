@@ -1,102 +1,134 @@
 /* Tema per le app con il guscio (01 e 02), che usano le classi Tailwind: qui le classi neutre e indaco
    prendono i colori del tema. I colori con un significato restano (risposte, punti, fili, componenti); in Scuro
-   cambiano solo i riquadri colorati chiari, che diventano scuri con la stessa tinta.
+   e in alto contrasto cambiano i riquadri colorati chiari, che diventano scuri con la stessa tinta.
    Solo a schermo: stampa invariata. Se si usa una classe di colore nuova, va aggiunta qui. */
 @media screen {
-html[data-tema]:not(.suite-high-contrast) .accent-indigo-600 { accent-color: var(--tema-pulsanti); }
-html[data-tema]:not(.suite-high-contrast) .bg-indigo-100,
-html[data-tema]:not(.suite-high-contrast) .bg-indigo-50,
-html[data-tema]:not(.suite-high-contrast) .bg-indigo-50\/40,
-html[data-tema]:not(.suite-high-contrast) .bg-indigo-50\/50,
-html[data-tema]:not(.suite-high-contrast) .bg-indigo-50\/70,
-html[data-tema]:not(.suite-high-contrast) .bg-indigo-50\/90 { background-color: var(--tema-pulsanti-tenue); }
-html[data-tema]:not(.suite-high-contrast) .bg-indigo-600 { background-color: var(--tema-pulsanti); }
-html[data-tema]:not(.suite-high-contrast) .bg-slate-100,
-html[data-tema]:not(.suite-high-contrast) .bg-slate-50,
-html[data-tema]:not(.suite-high-contrast) .bg-slate-50\/50,
-html[data-tema]:not(.suite-high-contrast) .bg-slate-50\/70,
-html[data-tema]:not(.suite-high-contrast) .hover\:bg-indigo-100:hover { background-color: var(--tema-riquadri-2); }
-html[data-tema]:not(.suite-high-contrast) .bg-white { background-color: var(--tema-riquadri); }
-html[data-tema]:not(.suite-high-contrast) .border-indigo-200,
-html[data-tema]:not(.suite-high-contrast) .border-indigo-200\/70,
-html[data-tema]:not(.suite-high-contrast) .border-indigo-300 { border-color: var(--tema-pulsanti-linea); }
-html[data-tema]:not(.suite-high-contrast) .border-slate-100,
-html[data-tema]:not(.suite-high-contrast) .border-slate-200,
-html[data-tema]:not(.suite-high-contrast) .border-slate-200\/80 { border-color: var(--tema-linea); }
-html[data-tema]:not(.suite-high-contrast) .border-slate-300,
-html[data-tema]:not(.suite-high-contrast) .border-slate-400 { border-color: var(--tema-bordo); }
-html[data-tema]:not(.suite-high-contrast) .disabled\:bg-slate-200:disabled,
-html[data-tema]:not(.suite-high-contrast) .hover\:bg-slate-100:hover,
-html[data-tema]:not(.suite-high-contrast) .hover\:bg-slate-200:hover,
-html[data-tema]:not(.suite-high-contrast) .hover\:bg-slate-50:hover { background-color: var(--tema-linea); }
-html[data-tema]:not(.suite-high-contrast) .disabled\:text-slate-400:disabled,
-html[data-tema]:not(.suite-high-contrast) .text-slate-400,
-html[data-tema]:not(.suite-high-contrast) .text-slate-500,
-html[data-tema]:not(.suite-high-contrast) .text-slate-600 { color: var(--tema-testo-tenue); }
-html[data-tema]:not(.suite-high-contrast) .focus\:ring-indigo-500:focus,
-html[data-tema]:not(.suite-high-contrast) .ring-indigo-500 { --tw-ring-color: var(--tema-pulsanti); }
-html[data-tema]:not(.suite-high-contrast) .hover\:bg-indigo-700:hover { background-color: var(--tema-pulsanti-forte); }
-html[data-tema]:not(.suite-high-contrast) .hover\:border-slate-500:hover { border-color: var(--tema-testo-tenue); }
-html[data-tema]:not(.suite-high-contrast) .hover\:text-indigo-600:hover,
-html[data-tema]:not(.suite-high-contrast) .text-indigo-600,
-html[data-tema]:not(.suite-high-contrast) .text-indigo-700,
-html[data-tema]:not(.suite-high-contrast) .text-indigo-800,
-html[data-tema]:not(.suite-high-contrast) .text-indigo-900,
-html[data-tema]:not(.suite-high-contrast) .text-indigo-950 { color: var(--tema-pulsanti-forte); }
-html[data-tema]:not(.suite-high-contrast) .hover\:text-slate-800:hover,
-html[data-tema]:not(.suite-high-contrast) .text-slate-700,
-html[data-tema]:not(.suite-high-contrast) .text-slate-800,
-html[data-tema]:not(.suite-high-contrast) .text-slate-900 { color: var(--tema-testo); }
-html[data-tema]:not(.suite-high-contrast) .ring-slate-900 { --tw-ring-color: var(--tema-testo); }
+html[data-tema] .accent-indigo-600 { accent-color: var(--tema-pulsanti); }
+html[data-tema] .bg-indigo-100,
+html[data-tema] .bg-indigo-50,
+html[data-tema] .bg-indigo-50\/40,
+html[data-tema] .bg-indigo-50\/50,
+html[data-tema] .bg-indigo-50\/70,
+html[data-tema] .bg-indigo-50\/90 { background-color: var(--tema-pulsanti-tenue); }
+html[data-tema] .bg-indigo-600 { background-color: var(--tema-pulsanti); }
+html[data-tema] .bg-slate-100,
+html[data-tema] .bg-slate-50,
+html[data-tema] .bg-slate-50\/50,
+html[data-tema] .bg-slate-50\/70,
+html[data-tema] .hover\:bg-indigo-100:hover { background-color: var(--tema-riquadri-2); }
+html[data-tema] .bg-white { background-color: var(--tema-riquadri); }
+html[data-tema] .border-indigo-200,
+html[data-tema] .border-indigo-200\/70,
+html[data-tema] .border-indigo-300 { border-color: var(--tema-pulsanti-linea); }
+html[data-tema] .border-slate-100,
+html[data-tema] .border-slate-200,
+html[data-tema] .border-slate-200\/80 { border-color: var(--tema-linea); }
+html[data-tema] .border-slate-300,
+html[data-tema] .border-slate-400 { border-color: var(--tema-bordo); }
+html[data-tema] .disabled\:bg-slate-200:disabled,
+html[data-tema] .hover\:bg-slate-100:hover,
+html[data-tema] .hover\:bg-slate-200:hover,
+html[data-tema] .hover\:bg-slate-50:hover { background-color: var(--tema-linea); }
+html[data-tema] .disabled\:text-slate-400:disabled,
+html[data-tema] .text-slate-400,
+html[data-tema] .text-slate-500,
+html[data-tema] .text-slate-600 { color: var(--tema-testo-tenue); }
+html[data-tema] .focus\:ring-indigo-500:focus,
+html[data-tema] .ring-indigo-500 { --tw-ring-color: var(--tema-pulsanti); }
+html[data-tema] .hover\:bg-indigo-700:hover { background-color: var(--tema-pulsanti-forte); }
+html[data-tema] .hover\:border-slate-500:hover { border-color: var(--tema-testo-tenue); }
+html[data-tema] .hover\:text-indigo-600:hover,
+html[data-tema] .text-indigo-600,
+html[data-tema] .text-indigo-700,
+html[data-tema] .text-indigo-800,
+html[data-tema] .text-indigo-900,
+html[data-tema] .text-indigo-950 { color: var(--tema-pulsanti-forte); }
+html[data-tema] .hover\:text-slate-800:hover,
+html[data-tema] .text-slate-700,
+html[data-tema] .text-slate-800,
+html[data-tema] .text-slate-900 { color: var(--tema-testo); }
+html[data-tema] .ring-slate-900 { --tw-ring-color: var(--tema-testo); }
 
 /* testo sopra i pulsanti del tema */
-html[data-tema]:not(.suite-high-contrast) .bg-indigo-600, html[data-tema]:not(.suite-high-contrast) .bg-indigo-600 .text-white { color: var(--tema-su-pulsanti); }
+html[data-tema] .bg-indigo-600, html[data-tema] .bg-indigo-600 .text-white { color: var(--tema-su-pulsanti); }
 /* logo: accento */
-html[data-tema]:not(.suite-high-contrast) header a.bg-indigo-600 { background-color: var(--tema-accento); color: var(--tema-su-accento); }
-html[data-tema]:not(.suite-high-contrast) button:focus-visible, html[data-tema]:not(.suite-high-contrast) a:focus-visible, html[data-tema]:not(.suite-high-contrast) select:focus-visible, html[data-tema]:not(.suite-high-contrast) input:focus-visible { outline-color: var(--tema-pulsanti); }
+html[data-tema] header a.bg-indigo-600 { background-color: var(--tema-accento); color: var(--tema-su-accento); }
+html[data-tema] button:focus-visible, html[data-tema] a:focus-visible, html[data-tema] select:focus-visible, html[data-tema] input:focus-visible { outline-color: var(--tema-pulsanti); }
 
 /* scheda della sessione e avvisi (suite.css) */
-html[data-tema]:not(.suite-high-contrast) .ll-banner, html[data-tema]:not(.suite-high-contrast) .ll-action-note { background: var(--tema-pulsanti-tenue); border-color: var(--tema-pulsanti-linea); color: var(--tema-testo); }
-html[data-tema]:not(.suite-high-contrast) .ll-banner__text { color: var(--tema-testo); }
-html[data-tema]:not(.suite-high-contrast) .ll-tile__n, html[data-tema]:not(.suite-high-contrast) .ll-tiles__more, html[data-tema]:not(.suite-high-contrast) .ll-tiles__caption { color: var(--tema-testo-tenue); }
-html[data-tema]:not(.suite-high-contrast) .ll-tile--corso .ll-tile__n { color: var(--tema-testo); }
-html[data-tema]:not(.suite-high-contrast) .ll-tile--risolto .ll-tile__btn { background: var(--tema-pulsanti); border-color: var(--tema-pulsanti); color: var(--tema-su-pulsanti); }
-html[data-tema]:not(.suite-high-contrast) .ll-tile--aiutato .ll-tile__btn, html[data-tema]:not(.suite-high-contrast) .ll-tile--esaminato .ll-tile__btn { background: var(--tema-pulsanti-tenue); border-color: var(--tema-pulsanti); color: var(--tema-testo); }
-html[data-tema]:not(.suite-high-contrast) .ll-tile--corso .ll-tile__txt { background: var(--tema-riquadri); border-color: var(--tema-pulsanti); color: var(--tema-testo); }
-html[data-tema]:not(.suite-high-contrast) .ll-tile--fare .ll-tile__txt, html[data-tema]:not(.suite-high-contrast) .ll-tile--piu .ll-tile__txt { background: var(--tema-riquadri); border-color: var(--tema-bordo); color: var(--tema-testo-tenue); }
-html[data-tema]:not(.suite-high-contrast) button.ll-unavail { background: var(--tema-riquadri) !important; color: var(--tema-testo-tenue) !important; border-color: var(--tema-bordo) !important; }
-html[data-tema]:not(.suite-high-contrast) button.ll-unavail:hover { background: var(--tema-riquadri-2) !important; }
-html[data-tema]:not(.suite-high-contrast) button.ll-link-btn.ll-unavail { background: none !important; }
-html[data-tema]:not(.suite-high-contrast) button.ll-unavail .kbd-hint { background: transparent; }
+html[data-tema] .ll-banner, html[data-tema] .ll-action-note { background: var(--tema-pulsanti-tenue); border-color: var(--tema-pulsanti-linea); color: var(--tema-testo); }
+html[data-tema] .ll-banner__text { color: var(--tema-testo); }
+html[data-tema] .ll-tile__n, html[data-tema] .ll-tiles__more, html[data-tema] .ll-tiles__caption { color: var(--tema-testo-tenue); }
+html[data-tema] .ll-tile--corso .ll-tile__n { color: var(--tema-testo); }
+html[data-tema] .ll-tile--risolto .ll-tile__btn { background: var(--tema-pulsanti); border-color: var(--tema-pulsanti); color: var(--tema-su-pulsanti); }
+html[data-tema] .ll-tile--aiutato .ll-tile__btn, html[data-tema] .ll-tile--esaminato .ll-tile__btn { background: var(--tema-pulsanti-tenue); border-color: var(--tema-pulsanti); color: var(--tema-testo); }
+html[data-tema] .ll-tile--corso .ll-tile__txt { background: var(--tema-riquadri); border-color: var(--tema-pulsanti); color: var(--tema-testo); }
+html[data-tema] .ll-tile--fare .ll-tile__txt, html[data-tema] .ll-tile--piu .ll-tile__txt { background: var(--tema-riquadri); border-color: var(--tema-bordo); color: var(--tema-testo-tenue); }
+html[data-tema] button.ll-unavail { background: var(--tema-riquadri) !important; color: var(--tema-testo-tenue) !important; border-color: var(--tema-bordo) !important; }
+html[data-tema] button.ll-unavail:hover { background: var(--tema-riquadri-2) !important; }
+html[data-tema] button.ll-link-btn.ll-unavail { background: none !important; }
+html[data-tema] button.ll-unavail .kbd-hint { background: transparent; }
 
-/* solo Scuro: riquadri colorati chiari */
-html[data-tema="scuro"]:not(.suite-high-contrast) .bg-amber-50\/70,
-html[data-tema="scuro"]:not(.suite-high-contrast) .bg-amber-50\/90 { background-color: #3a2e12; }
-html[data-tema="scuro"]:not(.suite-high-contrast) .bg-emerald-50\/70,
-html[data-tema="scuro"]:not(.suite-high-contrast) .bg-emerald-50\/90 { background-color: #14321f; }
-html[data-tema="scuro"]:not(.suite-high-contrast) .bg-violet-50,
-html[data-tema="scuro"]:not(.suite-high-contrast) .bg-violet-50\/70,
-html[data-tema="scuro"]:not(.suite-high-contrast) .hover\:bg-violet-100:hover { background-color: #2a2147; }
-html[data-tema="scuro"]:not(.suite-high-contrast) .border-amber-200,
-html[data-tema="scuro"]:not(.suite-high-contrast) .border-amber-200\/80 { border-color: #6b5320; }
-html[data-tema="scuro"]:not(.suite-high-contrast) .border-emerald-200,
-html[data-tema="scuro"]:not(.suite-high-contrast) .border-emerald-400 { border-color: #2c6b43; }
-html[data-tema="scuro"]:not(.suite-high-contrast) .border-violet-200,
-html[data-tema="scuro"]:not(.suite-high-contrast) .border-violet-200\/80 { border-color: #54439a; }
-html[data-tema="scuro"]:not(.suite-high-contrast) .text-amber-600,
-html[data-tema="scuro"]:not(.suite-high-contrast) .text-amber-700,
-html[data-tema="scuro"]:not(.suite-high-contrast) .text-amber-800,
-html[data-tema="scuro"]:not(.suite-high-contrast) .text-amber-900 { color: #f6c874; }
-html[data-tema="scuro"]:not(.suite-high-contrast) .text-blue-700 { color: #93c5fd; }
-html[data-tema="scuro"]:not(.suite-high-contrast) .text-emerald-700,
-html[data-tema="scuro"]:not(.suite-high-contrast) .text-emerald-800,
-html[data-tema="scuro"]:not(.suite-high-contrast) .text-emerald-900 { color: #8fe0a5; }
-html[data-tema="scuro"]:not(.suite-high-contrast) .text-fuchsia-600 { color: #f0abfc; }
-html[data-tema="scuro"]:not(.suite-high-contrast) .text-rose-600 { color: #fda4af; }
-html[data-tema="scuro"]:not(.suite-high-contrast) .text-violet-600,
-html[data-tema="scuro"]:not(.suite-high-contrast) .text-violet-700,
-html[data-tema="scuro"]:not(.suite-high-contrast) .text-violet-800 { color: #c9bcfd; }
-html[data-tema="scuro"]:not(.suite-high-contrast) .maestro-in { border-color: #54439a !important; background: #2a2147 !important; }
+/* Scuro e alto contrasto: riquadri colorati chiari */
+html:is([data-tema="scuro"], [data-tema="contrasto"]) .bg-amber-50\/70,
+html:is([data-tema="scuro"], [data-tema="contrasto"]) .bg-amber-50\/90 { background-color: #3a2e12; }
+html:is([data-tema="scuro"], [data-tema="contrasto"]) .bg-emerald-50\/70,
+html:is([data-tema="scuro"], [data-tema="contrasto"]) .bg-emerald-50\/90 { background-color: #14321f; }
+html:is([data-tema="scuro"], [data-tema="contrasto"]) .bg-violet-50,
+html:is([data-tema="scuro"], [data-tema="contrasto"]) .bg-violet-50\/70,
+html:is([data-tema="scuro"], [data-tema="contrasto"]) .hover\:bg-violet-100:hover { background-color: #2a2147; }
+html:is([data-tema="scuro"], [data-tema="contrasto"]) .border-amber-200,
+html:is([data-tema="scuro"], [data-tema="contrasto"]) .border-amber-200\/80 { border-color: #6b5320; }
+html:is([data-tema="scuro"], [data-tema="contrasto"]) .border-emerald-200,
+html:is([data-tema="scuro"], [data-tema="contrasto"]) .border-emerald-400 { border-color: #2c6b43; }
+html:is([data-tema="scuro"], [data-tema="contrasto"]) .border-violet-200,
+html:is([data-tema="scuro"], [data-tema="contrasto"]) .border-violet-200\/80 { border-color: #54439a; }
+html:is([data-tema="scuro"], [data-tema="contrasto"]) .text-amber-600,
+html:is([data-tema="scuro"], [data-tema="contrasto"]) .text-amber-700,
+html:is([data-tema="scuro"], [data-tema="contrasto"]) .text-amber-800,
+html:is([data-tema="scuro"], [data-tema="contrasto"]) .text-amber-900 { color: #f6c874; }
+html:is([data-tema="scuro"], [data-tema="contrasto"]) .text-blue-700 { color: #93c5fd; }
+html:is([data-tema="scuro"], [data-tema="contrasto"]) .text-emerald-700,
+html:is([data-tema="scuro"], [data-tema="contrasto"]) .text-emerald-800,
+html:is([data-tema="scuro"], [data-tema="contrasto"]) .text-emerald-900 { color: #8fe0a5; }
+html:is([data-tema="scuro"], [data-tema="contrasto"]) .text-fuchsia-600 { color: #f0abfc; }
+html:is([data-tema="scuro"], [data-tema="contrasto"]) .text-rose-600 { color: #fda4af; }
+html:is([data-tema="scuro"], [data-tema="contrasto"]) .text-violet-600,
+html:is([data-tema="scuro"], [data-tema="contrasto"]) .text-violet-700,
+html:is([data-tema="scuro"], [data-tema="contrasto"]) .text-violet-800 { color: #c9bcfd; }
+html:is([data-tema="scuro"], [data-tema="contrasto"]) .maestro-in { border-color: #54439a !important; background: #2a2147 !important; }
+
+/* solo alto contrasto: bordi netti e pulsanti colorati più scuri, con il testo bianco ben leggibile */
+html[data-tema="contrasto"] .suite-card { box-shadow: none; border-color: var(--tema-bordo); }
+html[data-tema="contrasto"] :is(.border-amber-200, .border-amber-200\/80) { border-color: #ffc266; }
+html[data-tema="contrasto"] :is(.border-violet-200, .border-violet-200\/80) { border-color: #c9bcfd; }
+html[data-tema="contrasto"] :is(.border-emerald-200, .border-emerald-400) { border-color: #7dffa0; }
+html[data-tema="contrasto"] :is(.bg-emerald-600, .hover\:bg-emerald-700:hover) { background-color: #00572a; box-shadow: inset 0 0 0 2px #7dffa0; }
+html[data-tema="contrasto"] :is(.bg-amber-600, .hover\:bg-amber-700:hover) { background-color: #6b3d00; box-shadow: inset 0 0 0 2px #ffc266; }
+html[data-tema="contrasto"] :is(.bg-slate-600, .hover\:bg-slate-700:hover) { background-color: #2b3140; box-shadow: inset 0 0 0 2px #e6e6e6; }
+
+/* «Giusto» (segni in suite-shell.js) prende i colori del nucleo quando si scelgono quelli per il daltonismo, e in alto contrasto */
+html:is([data-stati="daltonici"], [data-tema="contrasto"]) .esito-giusto { background-color: var(--ok-soft); border-color: var(--ok-line); color: var(--ok-text); }
+html:is([data-stati="daltonici"], [data-tema="contrasto"]) .prova-giusta { background-color: var(--ok); border-color: var(--ok); color: var(--surface); }
+
+/* Breadboard in alto contrasto: nera, con fori e bordi bianchi e fili più chiari (classi in breadboard.js e nelle app) */
+html[data-tema="contrasto"] .bb-corpo { fill: #000000; stroke: #ffffff; }
+html[data-tema="contrasto"] .bb-pannello { fill: #14161c; stroke: #9a9a9a; }
+html[data-tema="contrasto"] .bb-solco { fill: #000000; stroke: #9a9a9a; }
+html[data-tema="contrasto"] line.bb-piu { stroke: #ff8296; }
+html[data-tema="contrasto"] text.bb-piu { fill: #ff8296; }
+html[data-tema="contrasto"] line.bb-meno { stroke: #ffffff; }
+html[data-tema="contrasto"] :is(text.bb-meno, .bb-scritta) { fill: #ffffff; }
+html[data-tema="contrasto"] .bb-foro-alone { opacity: 0; }
+html[data-tema="contrasto"] .bb-foro-anello { fill: #ffffff; }
+html[data-tema="contrasto"] .bb-foro-ombra { fill: #cfcfcf; }
+html[data-tema="contrasto"] .bb-foro-centro { fill: #000000; }
+html[data-tema="contrasto"] .bb-filo-blu { stroke: #6db3ff; }
+html[data-tema="contrasto"] .bb-filo-verde { stroke: #34d399; }
+html[data-tema="contrasto"] .bb-filo-esempio { stroke: #dcbcff; }
+html[data-tema="contrasto"] :is(.bb-filo-bordo, .bb-terminale) { stroke: #ffffff; }
+html[data-tema="contrasto"] .bb-pista-vietata { fill: #ffffff; }
+html[data-tema="contrasto"] .bb-vietato-anello { stroke: #ffffff; }
 }
 
 /* Telefono: con il quarto pulsante, «Impostazioni» resta solo icona (il nome si legge ancora con i lettori di schermo). */
