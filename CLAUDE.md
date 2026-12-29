@@ -41,6 +41,7 @@ In `metaprogetto01` si scrive solo nella cartella `circuiti/`, previa mia confer
 - **`.btn` e `.card` esistono sia nel nucleo sia in `components.css`:** le regole di Circuiti per `.btn` escludono i dialog [finestre] del nucleo; senza, le scelte in Impostazioni diventano illeggibili.
 - **Alto contrasto:** `temi-suite.css` non ha i suoi colori; `temi.css` li ricava da `themes.css`.
 - **Misure delle colonne:** la pagina è quella del nucleo; `suite.css` ridefinisce `--col-lato` e `--col-gioco`. Senza, a 1366 × 768 la colonna della breadboard scende a 440 px.
+- **Testo ingrandito, sessione sotto la breadboard:** nel nucleo le colonne restano ferme in alto; in quel caso `suite.css` le fa scorrere con la pagina, altrimenti coprono «Inizia una sessione» (corretto il 29 dicembre 2026). A pagina ferma non si vede: prova sempre scorrendo.
 - **Colore dei `.btn`:** `temi.css` dà il testo dei pulsanti pieni a ogni `.btn` di Circuiti, ma non dentro `.play-layout`, `.ll-header` e i dialog [finestre] del nucleo: lì sarebbe bianco su bianco.
 - **Voce nascosta in Impostazioni:** «Mostra il tempo» (`suite-shell.js`), perché Circuiti è senza timer.
 - **«Meno movimento» nel sistema operativo:** `base.css` ferma tutte le animazioni, anche i fori che pulsano. È voluto.
