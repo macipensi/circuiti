@@ -138,13 +138,17 @@ function buildPage() {
         <div>
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div class="flex items-center gap-2 text-xs text-slate-600">${APP.legendHTML}</div>
-            <div id="board-stats-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium">
+            <div id="board-stats-pill" data-pausa="nascondi" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium">
               <span class="w-2 h-2 rounded-full bg-blue-600"></span>
               <span id="board-stats-text"></span>
             </div>
           </div>
-          <div class="w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-50/70 bb-riquadro">
-            <svg id="breadboard-svg" viewBox="0 0 660 470" class="w-full h-auto select-none block" role="img" aria-label="Breadboard interattiva"></svg>
+          <!-- #board-wrap: tra una prova e la successiva LogicaLab.pausa() (layout.js, nel nucleo) lo lascia vuoto per 1 secondo.
+               Con data-pausa="nascondi" spariscono anche gli altri elementi che riguardano la prova di prima. -->
+          <div id="board-wrap">
+            <div class="w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-50/70 bb-riquadro">
+              <svg id="breadboard-svg" viewBox="0 0 660 470" class="w-full h-auto select-none block" role="img" aria-label="Breadboard interattiva"></svg>
+            </div>
           </div>
           <div id="board-hint-banner" class="mt-3 rounded-xl bg-slate-50 border border-slate-200/80 px-3.5 py-2.5 text-xs text-slate-600 flex items-start gap-2.5">
             <span class="text-base leading-none mt-0.5">💡</span>
@@ -164,10 +168,10 @@ function buildPage() {
       <aside class="card side-panel stack" aria-label="Prova e risposte">
         <div>
           <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-indigo-600">Obiettivo della prova</span>
-          <h2 id="objective-title" class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5 leading-snug">${typeof APP.objectiveHTML === 'function' ? '' : APP.objectiveHTML}</h2>
+          <h2 id="objective-title" data-pausa="nascondi" class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5 leading-snug">${typeof APP.objectiveHTML === 'function' ? '' : APP.objectiveHTML}</h2>
         </div>
 
-        <div id="coords-box" class="grid grid-cols-2 gap-2">
+        <div id="coords-box" data-pausa="nascondi" class="grid grid-cols-2 gap-2">
           <div class="rounded-lg bg-amber-50/70 border border-amber-200/80 px-2.5 py-1.5 flex items-center justify-between">
             <span class="text-[11px] font-bold text-amber-700">Punto A</span>
             <span id="coord-a-label" class="font-mono-code text-xs font-extrabold text-slate-900">—</span>
@@ -180,7 +184,7 @@ function buildPage() {
 
         <div class="zone zone-op stack" role="group" aria-label="Comandi">
           <!-- Controlli specifici dell'app -->
-          <div id="app-actions">${APP.actionsHTML}</div>
+          <div id="app-actions" data-pausa="nascondi">${APP.actionsHTML}</div>
           <button id="btn-verify" type="button" data-ll-name="Verifica" aria-disabled="true" class="btn btn--primary w-full flex items-center justify-center gap-2">
             <span>${APP.verifyLabel || 'Verifica'}</span>
             <span class="kbd-hint text-[11px] font-mono-code px-1.5 py-0.5 rounded bg-white/20">Invio</span>
@@ -193,7 +197,7 @@ function buildPage() {
             <span class="kbd-hint text-[11px] font-mono-code px-1.5 py-0.5 rounded bg-white/20">Invio</span>
           </button>
         </div>
-        <p id="action-note" class="zone-note" role="status" aria-live="polite" hidden></p>
+        <p id="action-note" data-pausa="nascondi" class="zone-note" role="status" aria-live="polite" hidden></p>
 
         <!-- Il guscio ridisegna solo #feedback-mio: sotto, il nucleo (level-hints.js) aggiunge Traguardi e suggerimenti -->
         <div id="pane-msg">
@@ -211,7 +215,7 @@ function buildPage() {
           </div>
         </div>
 
-        <div id="note-box" class="zone-note space-y-1">${typeof APP.noteHTML === 'function' ? '' : APP.noteHTML}</div>
+        <div id="note-box" data-pausa="nascondi" class="zone-note space-y-1">${typeof APP.noteHTML === 'function' ? '' : APP.noteHTML}</div>
 
         <div id="kbd-footer" class="pt-1 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
           <span>Scorciatoie:</span>
@@ -505,6 +509,15 @@ function submitResult(isCorrect, outcome) {
   segnalaProva();
 }
 
+/* Il passaggio a una prova nuova: 1 secondo di vuoto, uguale in tutte le suite (LogicaLab.pausa, layout.js nel nucleo), poi mostra().
+   Dentro mostra() va tutto ciò che cambia, stato compreso: le 20 prove restano cliccabili anche durante la pausa, e un secondo passaggio
+   non deve fare nulla. Se il nucleo non risponde si passa subito. */
+function conPausa(mostra) {
+  if (window.LogicaLab && LogicaLab.pausa) LogicaLab.pausa(mostra);
+  else mostra();
+}
+const inPausa = () => Boolean(window.LogicaLab && LogicaLab.pausa && LogicaLab.pausa.inCorso());
+
 function findNextUnresolvedIndex(fromIdx) {
   for (let off = 1; off <= QUESTIONS_PER_LEVEL; off++) {
     const idx = (fromIdx + off) % QUESTIONS_PER_LEVEL;
@@ -518,34 +531,36 @@ function findNextUnresolvedIndex(fromIdx) {
 }
 
 function deferCurrentQuestion() {
-  if (state.answered || !appSettings.allowDefer) return;
+  if (state.answered || !appSettings.allowDefer || inPausa()) return;
   const unresolved = state.results.filter((r) => r === null || r === 'deferred').length;
   if (unresolved <= 1) return;
-  state.results[state.questionIndex] = 'deferred';
-  const nextIdx = findNextUnresolvedIndex(state.questionIndex);
-  if (nextIdx === -1 || nextIdx === state.questionIndex) return;
-  state.questionIndex = nextIdx;
-  resetQuestionState();
   playTone('click');
-  refreshAllUI();
+  conPausa(() => {
+    state.results[state.questionIndex] = 'deferred';
+    state.questionIndex = findNextUnresolvedIndex(state.questionIndex);
+    resetQuestionState();
+    refreshAllUI();
+  });
 }
 
 function jumpToQuestion(targetIdx) {
-  if (state.answered) return;
+  if (state.answered || inPausa()) return;
   if (targetIdx < 0 || targetIdx >= QUESTIONS_PER_LEVEL) return;
   const st = state.results[targetIdx];
   if ((st !== null && st !== 'deferred') || targetIdx === state.questionIndex) return;
-  if (appSettings.allowDefer && state.results[state.questionIndex] === null) {
-    state.results[state.questionIndex] = 'deferred';
-  }
-  state.questionIndex = targetIdx;
-  resetQuestionState();
   playTone('click');
-  refreshAllUI();
+  conPausa(() => {
+    if (appSettings.allowDefer && state.results[state.questionIndex] === null) {
+      state.results[state.questionIndex] = 'deferred';
+    }
+    state.questionIndex = targetIdx;
+    resetQuestionState();
+    refreshAllUI();
+  });
 }
 
 function nextStep() {
-  if (!state.answered) return;
+  if (!state.answered || inPausa()) return;
 
   const nextIdx = findNextUnresolvedIndex(state.questionIndex);
 
@@ -554,15 +569,17 @@ function nextStep() {
     return;
   }
 
-  if (nextIdx !== -1) {
-    state.questionIndex = nextIdx;
-  } else {
-    // Ultima sfida sbagliata senza esaurire i tentativi: se ne genera una nuova al suo posto
-    state.questions[state.questionIndex] = APP.generateReplacement(state.currentLevel, state.questionIndex);
-    state.results[state.questionIndex] = null;
-  }
-  resetQuestionState();
-  refreshAllUI();
+  conPausa(() => {
+    if (nextIdx !== -1) {
+      state.questionIndex = nextIdx;
+    } else {
+      // Ultima sfida sbagliata senza esaurire i tentativi: se ne genera una nuova al suo posto
+      state.questions[state.questionIndex] = APP.generateReplacement(state.currentLevel, state.questionIndex);
+      state.results[state.questionIndex] = null;
+    }
+    resetQuestionState();
+    refreshAllUI();
+  });
 }
 
 /* Il grado si sceglie in #level: sempre aperto, tranne la Leggenda, che si apre con un patto (lo controlla level-hints.js, nel nucleo).
@@ -626,7 +643,7 @@ function completeCurrentLevel() {
     res.append(LogicaLab.ui.simbolo('sessione'), 'Resoconto di sessione');
     pulsanti.push(res);
   }
-  const altre = pulsante('Altre prove di questo grado', 'btn btn--primary', () => { dlg.close(); startLevel(lvl); });
+  const altre = pulsante('Altre prove di questo grado', 'btn btn--primary', () => { dlg.close(); conPausa(() => startLevel(lvl)); });
   pulsanti.push(altre);
   dlg = LogicaLab.ui.libro('Grado di difficoltà completato', scelte, {
     spiega: ['Hai esaminato tutte le ' + QUESTIONS_PER_LEVEL + ' prove del grado di difficoltà ' + APP.levelMeta[lvl].title + ': ' + solved + (solved === 1 ? ' risolta.' : ' risolte.'), 'Come vuoi continuare?'],
@@ -661,7 +678,7 @@ function bindSuiteEvents() {
   // Dopo il nucleo: se la Leggenda è ancora chiusa, level-hints.js ferma l'evento e qui non arriva.
   $('level').addEventListener('change', (e) => {
     const n = Number(e.target.value);
-    if (n !== state.currentLevel) startLevel(n);
+    if (n !== state.currentLevel) conPausa(() => startLevel(n));
   });
 
   // Tastiera: Esc annulla (i dialog [finestre] si chiudono da soli), Invio verifica o passa avanti
