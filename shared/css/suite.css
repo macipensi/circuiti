@@ -91,6 +91,8 @@ main { container: pagina / inline-size; }
     .play-layout--tiles.play-layout > .game-col { grid-column: 1; grid-row: 1; }
     .play-layout--tiles.play-layout > .side-panel { grid-column: 2; grid-row: 1; }
     .play-layout--tiles.play-layout > .tiles-col { grid-column: 1 / -1; grid-row: 2; position: static; max-height: none; }
+    /* Ferme in alto, scorrendo la pagina coprirebbero la sessione, che qui sta sotto. */
+    .play-layout--tiles.play-layout > :is(.game-col, .side-panel) { position: static; max-height: none; }
   }
   /* Con il testo ampio, se la colonna è più alta dello schermo, scorre tutta: altrimenti sessione e prove si coprono. */
   .suite-testo-ampio .play-layout--tiles.play-layout .tiles { flex: none; }

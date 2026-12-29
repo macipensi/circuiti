@@ -69,6 +69,12 @@ pagine.forEach(nome => {
 });
 ok(conGuscio === 2, 'le app con il guscio devono essere due, trovate ' + conGuscio);
 
+/* Testo ingrandito: quando la sessione va sotto (suite.css), breadboard e risposte non devono restare ferme in alto, o la coprono scorrendo la pagina. */
+const stretta = (fs.readFileSync(path.join(ROOT, 'shared', 'css', 'suite.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').match(/@container pagina[^{]*\{((?:[^{}]*\{[^{}]*\})*)/) || [])[1] || '';
+const regole = [...stretta.matchAll(/([^{}]*)\{([^{}]*)\}/g)];
+['.game-col', '.side-panel'].forEach(c => ok(regole.some(r => r[1].includes(c) && /position:\s*static/.test(r[2])),
+  'suite.css: con la sessione sotto, ' + c + ' deve scorrere con la pagina (position: static)'));
+
 /* Le vecchie impostazioni di Circuiti non devono tornare. */
 function codice(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap(e =>

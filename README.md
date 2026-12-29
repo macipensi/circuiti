@@ -57,7 +57,7 @@ Sono quelle del nucleo, comuni alle altre suite. Le scelte valgono in tutte le p
 - **Tab [scheda] «Solo per questa app»**: suoni delle risposte, scorciatoie e ciò che si vede durante la prova. L'elenco è `APP_FIELDS` in `suite-shell.js`, registrato con `registerLocal()`; ogni app ha le proprie scelte e può aggiungere voci con `APP.extraSettings`, nel formato di `settings.js`.
 - **Colori:** le app 01 e 02 usano classi Tailwind, che `shared/css/temi-app.css` collega al tema. **Se si usa una classe di colore nuova, va aggiunta lì.** I colori con un significato non cambiano; «giusto» segue i colori per il daltonismo (classe `prova-giusta`, e `feedback--ok` del nucleo).
 - **Breadboard:** chiara nei tre temi, nera in alto contrasto (classi `bb-*`). Resoconto e Traguardi in PNG tengono i loro colori.
-- **Testo ingrandito:** quando le tre colonne non ci stanno più, breadboard e risposte restano affiancate e l'avanzamento va sotto (in fondo a `suite.css`). Le misure dei testi vanno scritte in `rem`, non in `px`.
+- **Testo ingrandito:** quando le tre colonne non ci stanno più, breadboard e risposte restano affiancate e l'avanzamento va sotto (in fondo a `suite.css`); lì le due colonne scorrono con la pagina, perché ferme in alto lo coprirebbero. Le misure dei testi vanno scritte in `rem`, non in `px`.
 
 ## Testata e spiegazioni
 
