@@ -1113,34 +1113,24 @@ const LEVEL_SKILLS = [
 ];
 
 const ANSWERS = [
-  { id: 'same_node', key: '1', cls: 'emerald', title: 'Sì, fanno parte dello stesso nodo elettrico', sub: 'Solo piste interne e fili blu',
+  { id: 'same_node', key: '1', title: 'Sì, fanno parte dello stesso nodo elettrico', sub: 'Solo piste interne e fili blu',
     icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />', short: 'stesso nodo' },
-  { id: 'via_resistor', key: '2', cls: 'amber', title: 'Sì, ma solo tramite una resistenza', sub: 'Percorso chiuso, ma su nodi diversi',
+  { id: 'via_resistor', key: '2', title: 'Sì, ma solo tramite una resistenza', sub: 'Percorso chiuso, ma su nodi diversi',
     icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M2 12h3l1.5-4 3 8 3-8 3 8 1.5-4h5" />', short: 'tramite resistenza' },
-  { id: 'isolated', key: '3', cls: 'slate', title: 'No, sono elettricamente isolati', sub: 'Circuito aperto, nessun percorso',
+  { id: 'isolated', key: '3', title: 'No, sono elettricamente isolati', sub: 'Circuito aperto, nessun percorso',
     icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 12h5m8 0h5M8 12l5-5" /><circle cx="8" cy="12" r="1.5" fill="currentColor" /><circle cx="16" cy="12" r="1.5" fill="currentColor" />', short: 'isolati' }
 ];
-const ANSWER_COLORS = {
-  emerald: { btn: 'bg-emerald-600 hover:bg-emerald-700', ico: 'bg-emerald-700/70', sub: 'text-emerald-100' },
-  amber: { btn: 'bg-amber-600 hover:bg-amber-700', ico: 'bg-amber-700/70', sub: 'text-amber-100' },
-  slate: { btn: 'bg-slate-600 hover:bg-slate-700', ico: 'bg-slate-700/80', sub: 'text-slate-200' }
-};
-
+/* Le tre risposte sono pulsanti neutri del nucleo: un colore diverso per ognuna farebbe sembrare «giusta» quella verde. */
 function answerButtonsHTML() {
-  return ANSWERS.map((a) => {
-    const c = ANSWER_COLORS[a.cls];
-    return `
-    <button id="btn-ans-${a.id}" data-answer="${a.id}" type="button" class="w-full py-2.5 px-3 rounded-xl text-left ${c.btn} active:scale-[0.99] text-white shadow-sm transition flex items-center gap-3 cursor-pointer">
-      <div class="w-8 h-8 rounded-lg ${c.ico} flex items-center justify-center shrink-0">
-        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3">${a.icon}</svg>
-      </div>
-      <div class="min-w-0 flex-1">
-        <div class="font-bold text-sm leading-tight">${a.title}</div>
-        <div class="text-[11px] ${c.sub} leading-snug">${a.sub}</div>
-      </div>
-      <kbd class="kbd-hint text-[11px] font-mono-code ${c.ico} px-1.5 py-0.5 rounded shrink-0">${a.key}</kbd>
-    </button>`;
-  }).join('');
+  return ANSWERS.map((a) => `
+    <button id="btn-ans-${a.id}" data-answer="${a.id}" type="button" class="btn risposta w-full text-left flex items-center gap-3">
+      <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3" aria-hidden="true">${a.icon}</svg>
+      <span class="min-w-0 flex-1">
+        <span class="block font-bold text-sm leading-tight">${a.title}</span>
+        <span class="block text-[11px] font-medium leading-snug risposta__sotto">${a.sub}</span>
+      </span>
+      <kbd class="kbd-hint text-[11px] font-mono-code px-1.5 py-0.5 rounded border border-slate-300 shrink-0">${a.key}</kbd>
+    </button>`).join('');
 }
 
 function handleAnswer(choice) {
@@ -1176,7 +1166,7 @@ const APP = {
 
   noteHTML: `
     <div class="font-bold flex items-center gap-1.5"><span>⚡</span> Ricorda</div>
-    <p class="leading-relaxed text-amber-800">Piste interne e fili blu uniscono lo <strong>stesso nodo</strong>; una resistenza chiude il percorso ma collega <strong>due nodi diversi</strong>.</p>`,
+    <p class="leading-relaxed">Piste interne e fili blu uniscono lo <strong>stesso nodo</strong>; una resistenza chiude il percorso ma collega <strong>due nodi diversi</strong>.</p>`,
 
   kbdHTML: '<kbd class="px-1.5 py-0.5 bg-slate-100 rounded text-slate-600 font-mono-code">1</kbd> <kbd class="px-1.5 py-0.5 bg-slate-100 rounded text-slate-600 font-mono-code">2</kbd> <kbd class="px-1.5 py-0.5 bg-slate-100 rounded text-slate-600 font-mono-code">3</kbd> rispondi · <kbd class="px-1.5 py-0.5 bg-slate-100 rounded text-slate-600 font-mono-code">Invio</kbd> avanti',
 
@@ -1214,12 +1204,7 @@ const APP = {
       const btn = document.getElementById('btn-ans-' + a.id);
       if (!btn) return;
       btn.disabled = st.answered;
-      btn.classList.remove('opacity-50', 'cursor-not-allowed', 'ring-2', 'ring-slate-900', 'ring-offset-2');
-      if (st.answered) {
-        btn.classList.add('cursor-not-allowed');
-        if (st.lastUserAnswer === a.id) btn.classList.add('ring-2', 'ring-slate-900', 'ring-offset-2');
-        else btn.classList.add('opacity-50');
-      }
+      btn.classList.toggle('risposta--scelta', st.answered && st.lastUserAnswer === a.id);
     });
   },
   onKey: (e) => {

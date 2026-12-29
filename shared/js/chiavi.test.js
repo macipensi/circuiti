@@ -21,7 +21,7 @@ const diLogicaLab = k => /^logicalab/.test(k);
 
 const COMUNI = ['settings.js', 'levels.js', 'messages.js', 'session.js', 'tiles-core.js'];
 /* La parte visibile delle sessioni: qui si controlla solo che arrivi dal nucleo; l'ordine è in temi.test.js. */
-const VISIBILI = ['certificate.js', 'session-text.js', 'session-sound.js', 'session-ui.js', 'time-bar.js', 'tiles.js'], TUTTI = [...COMUNI, ...VISIBILI];
+const VISIBILI = ['certificate.js', 'session-text.js', 'session-sound.js', 'session-ui.js', 'time-bar.js', 'tiles.js', 'level-hints.js', 'grade-info.js'], TUTTI = [...COMUNI, ...VISIBILI];
 const NUCLEO = 'https://prof-pedrelli.github.io/nucleo/', NUCLEO_QUI = path.join(ROOT, '..', 'nucleo');
 const qui = fs.existsSync(NUCLEO_QUI), scaricati = {};
 const daRete = f => /^(https?:)?\/\//.test(f);
@@ -57,7 +57,7 @@ async function provaApp(app) {
   ['settings.js', 'session.js'].forEach(c => ck(suite >= 0 && suite < script.findIndex(f => comune(f) === c), app + ': suite.js va caricato prima di ' + c));
   if (volte.some(v => v !== 1)) return;   // senza i file comuni il resto non si può provare
 
-  const daCaricare = script.filter(f => COMUNI.includes(comune(f)) || /shared[\\/]js[\\/](suite|suite-registry|level-hints)\.js$/.test(f)), testi = [];
+  const daCaricare = script.filter(f => COMUNI.includes(comune(f)) || /shared[\\/]js[\\/](suite|suite-registry)\.js$/.test(f)), testi = [];
   for (const f of daCaricare) {
     try { testi.push(await leggi(f)); }
     catch (e) { return ck(false, app + ': non riesco a leggere ' + f + (daRete(f) ? (qui ? ' dalla cartella ' + NUCLEO_QUI : ' dal sito') : '') + ' (' + e.message + ')'); }
@@ -87,7 +87,11 @@ async function provaApp(app) {
   S.pause(); S.switchTo(s1); S.conclude(); S.remove(s1);
   S.start({ name: 'Prova' });
   S.record({ app: id, appTitle: 'T', level: '1', solved: true });
-  ctx.LogicaLab.levelHints.init({ appId: id });
+  /* Suggerimenti e scheda del grado (nucleo): basta caricarli su una pagina finta per vedere con quali chiavi leggono le scelte. */
+  const finto = () => ({ dataset: {}, classList: { toggle() {} }, value: '1', addEventListener() {}, appendChild() {}, insertBefore() {}, closest() { return { parentNode: { insertBefore() {} } }; } });
+  ctx.document.getElementById = finto; ctx.document.createElement = finto; ctx.document.body = { dataset: { app: id } };
+  ctx.matchMedia = () => ({ matches: false });
+  for (const f of script.filter(f => ['level-hints.js', 'grade-info.js'].includes(comune(f)))) vm.runInContext(await leggi(f), ctx, { filename: f });
   ck(S.list().length === 1 && S.summary().total === 1, app + ': la sessione di Circuiti funziona');
   /* Il grado si registra con il nome (lo legge il resoconto), ma le sessioni salvate con il numero devono valere lo stesso. */
   const titoli = [...fs.readFileSync(path.join(ROOT, 'apps', app, 'app.js'), 'utf8').matchAll(/title: '([^']+)', shortName:/g)].map(x => x[1]);
@@ -96,7 +100,7 @@ async function provaApp(app) {
   ck(/level: APP\.levelMeta\[state\.currentLevel\]\.title/.test(fs.readFileSync(path.join(ROOT, 'shared', 'js', 'suite-shell.js'), 'utf8')), 'suite-shell.js: record() deve ricevere il nome del grado');
 
   const usate = [...loc.usate, ...tab.usate];
-  ck(usate.includes('circuiti.sessions.v2') && usate.includes('circuiti.session.tab') && usate.includes('circuiti.hints.v1') && usate.includes('circuiti.settings.v1') && usate.includes('circuiti.tema.v1'), app + ': chiavi attese, usate ' + usate);
+  ck(usate.includes('circuiti.sessions.v2') && usate.includes('circuiti.session.tab') && usate.includes('circuiti.hints.v1') && usate.includes('circuiti.gradeinfo.v1') && usate.includes('circuiti.settings.v1') && usate.includes('circuiti.tema.v1'), app + ': chiavi attese, usate ' + usate);
   ck(!usate.some(diLogicaLab), app + ': usa chiavi di Logica Lab: ' + usate.filter(diLogicaLab));
   ck([[datiLL, loc], [schedaLL, tab]].every(([d, a]) => Object.keys(d).every(k => a.m[k] === d[k])), app + ': i dati di Logica Lab restano intatti');
 }

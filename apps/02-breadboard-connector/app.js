@@ -47,10 +47,10 @@ const APP = {
     if (maxUserWires(q) > 1) {
       const f = forbiddenLetters(q);
       return `<div class="font-bold flex items-center gap-1.5"><span>⚠️</span> Regola del nodo intermedio</div>
-        <p class="leading-relaxed text-amber-800">Nessun filo può toccare direttamente <strong>A</strong> o <strong>B</strong>, e un solo filo non può unire direttamente i loro nodi: usa un nodo <strong>intermedio</strong>.${f ? ` Inoltre <strong>${f}</strong> non deve finire collegato a niente del percorso.` : ''}</p>`;
+        <p class="leading-relaxed">Nessun filo può toccare direttamente <strong>A</strong> o <strong>B</strong>, e un solo filo non può unire direttamente i loro nodi: usa un nodo <strong>intermedio</strong>.${f ? ` Inoltre <strong>${f}</strong> non deve finire collegato a niente del percorso.` : ''}</p>`;
     }
     return `<div class="font-bold flex items-center gap-1.5"><span>⚠️</span> Regola del collegamento indiretto</div>
-      <p class="leading-relaxed text-amber-800">Il tuo filo verde <strong>non</strong> deve toccare direttamente né <strong>A</strong> né <strong>B</strong>: deve sfruttare le piste interne o i ponticelli blu già presenti!</p>`;
+      <p class="leading-relaxed">Il tuo filo verde <strong>non</strong> deve toccare direttamente né <strong>A</strong> né <strong>B</strong>: deve sfruttare le piste interne o i ponticelli blu già presenti!</p>`;
   },
 
   kbdHTML: '<kbd class="px-1.5 py-0.5 bg-slate-100 rounded text-slate-600 font-mono-code">Esc</kbd> annulla · <kbd class="px-1.5 py-0.5 bg-slate-100 rounded text-slate-600 font-mono-code">Invio</kbd> conferma',
@@ -825,7 +825,7 @@ function renderBuilderPanel() {
     <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5 space-y-2">
       <div class="flex items-center justify-between text-xs font-semibold text-slate-700">
         <span>${max > 1 ? 'I tuoi collegamenti (2 fili)' : 'Il tuo collegamento (1 filo)'}</span>
-        <button id="btn-clear-wire" type="button" data-ll-name="Annulla" class="text-xs font-semibold text-slate-500 hover:text-indigo-600 underline ll-link-btn${state.answered || !uw.length ? ' ll-unavail' : ''}" ${state.answered || !uw.length ? `aria-disabled="true" data-ll-reason="${state.answered ? 'La prova è già conclusa.' : 'Non c\'è ancora nessun filo da togliere.'}"` : ''}>Annulla</button>
+        <button id="btn-clear-wire" type="button" data-ll-name="Annulla" class="btn btn--link${state.answered || !uw.length ? ' btn--unavailable' : ''}" ${state.answered || !uw.length ? `aria-disabled="true" data-ll-reason="${state.answered ? 'La prova è già conclusa.' : 'Non c\'è ancora nessun filo da togliere.'}"` : ''}>Annulla</button>
       </div>
       ${rows}
       ${forbiddenLine}
