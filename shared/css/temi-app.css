@@ -51,8 +51,8 @@ html[data-tema] .ring-slate-900 { --tw-ring-color: var(--tema-testo); }
 
 /* testo sopra i pulsanti del tema */
 html[data-tema] .bg-indigo-600, html[data-tema] .bg-indigo-600 .text-white { color: var(--tema-su-pulsanti); }
-/* logo: accento */
-html[data-tema] header a.bg-indigo-600 { background-color: var(--tema-accento); color: var(--tema-su-accento); }
+/* pulsanti della testata del nucleo: temi.css li darebbe bianchi */
+html[data-tema] .ll-header .btn { color: var(--tema-testo); }
 html[data-tema] button:focus-visible, html[data-tema] a:focus-visible, html[data-tema] select:focus-visible, html[data-tema] input:focus-visible { outline-color: var(--tema-pulsanti); }
 
 /* scheda della sessione e avvisi (suite.css) */
@@ -129,9 +129,4 @@ html[data-tema="contrasto"] .bb-filo-esempio { stroke: #dcbcff; }
 html[data-tema="contrasto"] :is(.bb-filo-bordo, .bb-terminale) { stroke: #ffffff; }
 html[data-tema="contrasto"] .bb-pista-vietata { fill: #ffffff; }
 html[data-tema="contrasto"] .bb-vietato-anello { stroke: #ffffff; }
-}
-
-/* Telefono: con il quarto pulsante, «Impostazioni» resta solo icona (il nome si legge ancora con i lettori di schermo). */
-@media screen and (max-width: 520px) {
-  #btn-settings > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }

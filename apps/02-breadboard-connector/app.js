@@ -23,8 +23,6 @@ const APP = {
     }
   },
 
-  iconSVG: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="17" r="2.5"></circle><circle cx="19" cy="17" r="2.5"></circle><circle cx="12" cy="7" r="2.5"></circle><path d="M7 15.5L10.5 9"></path><path d="M13.5 9L17 15.5"></path></svg>`,
-  subtitleHTML: 'Collega elettricamente A e B con ponti <strong>indiretti</strong>',
 
   legendHTML: `
     <span class="inline-flex items-center gap-1.5 font-semibold text-slate-800"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> Punto A</span>

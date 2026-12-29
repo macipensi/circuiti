@@ -1160,8 +1160,6 @@ const APP = {
   noVerifyButton: true,
   altActions: ['una delle risposte'],
 
-  iconSVG: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="8" cy="10" r="1"></circle><circle cx="12" cy="10" r="1"></circle><circle cx="16" cy="10" r="1"></circle><circle cx="8" cy="14" r="1"></circle><circle cx="12" cy="14" r="1"></circle><circle cx="16" cy="14" r="1"></circle></svg>`,
-  subtitleHTML: 'Stesso nodo, tramite resistenza o <strong>isolati</strong>?',
 
   legendHTML: `
     <span class="inline-flex items-center gap-1.5 font-semibold text-slate-800"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> Punto A</span>
