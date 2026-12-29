@@ -15,7 +15,7 @@ html[data-tema] body { background: var(--tema-sfondo); color: var(--tema-testo);
 /* Pagine con components.css: home, modello e app in arrivo */
 html[data-tema] .app-header,
 html[data-tema] .app-header a,
-html[data-tema] .btn:where(:not(.ll-dialog *)):not(.secondary),
+html[data-tema] .btn:where(:not(.ll-dialog *, .play-layout *, .ll-header *)):not(.secondary),
 html[data-tema] .level-dot.done { color: var(--tema-su-pulsanti); }
 html[data-tema] .btn.secondary,
 html[data-tema] .badge.soon { background: var(--tema-riquadri-2); color: var(--tema-testo); }

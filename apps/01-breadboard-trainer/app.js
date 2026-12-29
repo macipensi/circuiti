@@ -1,5 +1,5 @@
 /* Breadboard Trainer — motore dell'app (3 risposte: stesso nodo / tramite resistenza / isolati).
- * Il guscio comune (barra laterale, livelli, impostazioni, attestato) è in shared/js/suite-shell.js */
+ * Il guscio comune (pagina, prove, gradi, impostazioni) è in shared/js/suite-shell.js */
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 

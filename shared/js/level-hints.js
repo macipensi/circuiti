@@ -48,7 +48,7 @@ LogicaLab.levelHints = (function () {
   function maestroLevel() { return ok() ? L().livelloDiFascia(app, 'maestro') : null; }
   function isMaestro(n) { const m = maestroLevel(); return Boolean(m) && String(n) === String(m); }
   function isLocked(n) { return isMaestro(n) && S().maestroMancano(cfg.appId).length > 0; }
-  function scegliObiettivo() { const s = S().summary(); LogicaLab.sessionUI.startDialog(s ? { edit: s.id } : undefined); }
+  function scegliObiettivo() { const s = S().summary(); LogicaLab.sessionUI.startDialog(s ? { edit: s.id, tab: 3 } : { tab: 3 }); }
 
   function noteBox(testo, azione, extraCls) {
     const holder = document.getElementById('level-note');
@@ -112,7 +112,7 @@ LogicaLab.levelHints = (function () {
     if (nuovo) {
       memo.traguardi[sid + '|' + nuovo.app + '|' + nuovo.fascia] = 1; salva();
       const b = box(M().say('traguardo-raggiunto', S().tone(), { traguardo: nuovo.fasciaNome + ': ' + nuovo.appTitle.replace(/:.*$/, '') }),
-        { testo: 'Scarica il Traguardo', fai: () => LogicaLab.sessionUI.openTraguardo({ app: nuovo.app, fascia: nuovo.fascia }) });
+        { testo: 'Scarica il Traguardo', fai: () => LogicaLab.certificate.openTraguardo({ app: nuovo.app, fascia: nuovo.fascia }) });
       holder.appendChild(b.box);
     }
 

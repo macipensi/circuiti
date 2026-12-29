@@ -51,19 +51,10 @@ html[data-tema] .ring-slate-900 { --tw-ring-color: var(--tema-testo); }
 
 /* testo sopra i pulsanti del tema */
 html[data-tema] .bg-indigo-600, html[data-tema] .bg-indigo-600 .text-white { color: var(--tema-su-pulsanti); }
-/* pulsanti della testata del nucleo: temi.css li darebbe bianchi */
-html[data-tema] .ll-header .btn { color: var(--tema-testo); }
 html[data-tema] button:focus-visible, html[data-tema] a:focus-visible, html[data-tema] select:focus-visible, html[data-tema] input:focus-visible { outline-color: var(--tema-pulsanti); }
 
 /* scheda della sessione e avvisi (suite.css) */
-html[data-tema] .ll-banner, html[data-tema] .ll-action-note { background: var(--tema-pulsanti-tenue); border-color: var(--tema-pulsanti-linea); color: var(--tema-testo); }
-html[data-tema] .ll-banner__text { color: var(--tema-testo); }
-html[data-tema] .ll-tile__n, html[data-tema] .ll-tiles__more, html[data-tema] .ll-tiles__caption { color: var(--tema-testo-tenue); }
-html[data-tema] .ll-tile--corso .ll-tile__n { color: var(--tema-testo); }
-html[data-tema] .ll-tile--risolto .ll-tile__btn { background: var(--tema-pulsanti); border-color: var(--tema-pulsanti); color: var(--tema-su-pulsanti); }
-html[data-tema] .ll-tile--aiutato .ll-tile__btn, html[data-tema] .ll-tile--esaminato .ll-tile__btn { background: var(--tema-pulsanti-tenue); border-color: var(--tema-pulsanti); color: var(--tema-testo); }
-html[data-tema] .ll-tile--corso .ll-tile__txt { background: var(--tema-riquadri); border-color: var(--tema-pulsanti); color: var(--tema-testo); }
-html[data-tema] .ll-tile--fare .ll-tile__txt, html[data-tema] .ll-tile--piu .ll-tile__txt { background: var(--tema-riquadri); border-color: var(--tema-bordo); color: var(--tema-testo-tenue); }
+html[data-tema] .ll-action-note { background: var(--tema-pulsanti-tenue); border-color: var(--tema-pulsanti-linea); color: var(--tema-testo); }
 html[data-tema] button.ll-unavail { background: var(--tema-riquadri) !important; color: var(--tema-testo-tenue) !important; border-color: var(--tema-bordo) !important; }
 html[data-tema] button.ll-unavail:hover { background: var(--tema-riquadri-2) !important; }
 html[data-tema] button.ll-link-btn.ll-unavail { background: none !important; }
@@ -99,7 +90,6 @@ html:is([data-tema="scuro"], [data-tema="contrasto"]) .text-violet-800 { color: 
 html:is([data-tema="scuro"], [data-tema="contrasto"]) .maestro-in { border-color: #54439a !important; background: #2a2147 !important; }
 
 /* solo alto contrasto: bordi netti e pulsanti colorati più scuri, con il testo bianco ben leggibile */
-html[data-tema="contrasto"] .suite-card { box-shadow: none; border-color: var(--tema-bordo); }
 html[data-tema="contrasto"] :is(.border-amber-200, .border-amber-200\/80) { border-color: #ffc266; }
 html[data-tema="contrasto"] :is(.border-violet-200, .border-violet-200\/80) { border-color: #c9bcfd; }
 html[data-tema="contrasto"] :is(.border-emerald-200, .border-emerald-400) { border-color: #7dffa0; }
