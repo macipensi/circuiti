@@ -7,8 +7,6 @@ const APP = {
   name: 'Breadboard Connector',
   tagline: 'Allenatore di collegamenti indiretti',
   certTopic: 'collegamenti elettrici indiretti',
-  settingsKey: 'circuit_suite_app_connector_v1',
-  appDefaults: {},
   verifyLabel: 'Verifica collegamento',
   intros: {
     L4: {
@@ -563,13 +561,13 @@ function renderBreadboard() {
 
   // Ponticelli blu preesistenti
   q.wires.forEach((w) => {
-    parts.push(renderWireSVG(w.from, w.to, '#2563eb', '#1d4ed8', 'wireShadow', false));
+    parts.push(renderWireSVG(w.from, w.to, '#2563eb', '#1d4ed8', 'wireShadow', false, 'bb-filo-blu'));
   });
 
   // Se in caso di svista viene mostrato l'esempio suggerito, disegniamolo tratteggiato
   if (state.answered && state.lastOutcome !== 'correct' && appSettings.showExample && q.sampleSolution) {
     solutionWires(q).forEach(([exFrom, exTo]) => {
-      parts.push(renderWireSVG(exFrom, exTo, '#6366f1', '#4338ca', 'wireShadow', true));
+      parts.push(renderWireSVG(exFrom, exTo, '#6366f1', '#4338ca', 'wireShadow', true, 'bb-filo-esempio'));
     });
   }
 
@@ -578,7 +576,8 @@ function renderBreadboard() {
     if (w.from && w.to) {
       const strokeMain = !state.answered ? '#10b981' : state.lastOutcome === 'correct' ? '#059669' : '#6366f1';
       const strokeDark = !state.answered ? '#047857' : state.lastOutcome === 'correct' ? '#065f46' : '#4338ca';
-      parts.push(renderWireSVG(w.from, w.to, strokeMain, strokeDark, 'userWireShadow', false));
+      parts.push(renderWireSVG(w.from, w.to, strokeMain, strokeDark, 'userWireShadow', false,
+        state.answered && state.lastOutcome !== 'correct' ? 'bb-filo-esempio' : 'bb-filo-verde'));
     } else if (w.from) {
       const hStart = HOLE_MAP[w.from];
       parts.push(`
@@ -598,7 +597,7 @@ function renderBreadboard() {
   svg.innerHTML = parts.join('');
 }
 
-function renderWireSVG(fromId, toId, color, darkColor, filterId, isDashed) {
+function renderWireSVG(fromId, toId, color, darkColor, filterId, isDashed, classe) {
   const h1 = HOLE_MAP[fromId];
   const h2 = HOLE_MAP[toId];
   if (!h1 || !h2) return '';
@@ -620,7 +619,7 @@ function renderWireSVG(fromId, toId, color, darkColor, filterId, isDashed) {
   return `
     <g pointer-events="none" filter="url(#${filterId})">
       <path d="M ${h1.x} ${h1.y} Q ${cx} ${cy} ${h2.x} ${h2.y}"
-            fill="none" stroke="${color}" stroke-width="5.2" stroke-linecap="round" ${dashAttr}/>
+            class="${classe}" fill="none" stroke="${color}" stroke-width="5.2" stroke-linecap="round" ${dashAttr}/>
       <path d="M ${h1.x} ${h1.y} Q ${cx} ${cy} ${h2.x} ${h2.y}"
             fill="none" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" opacity="0.35" ${dashAttr}/>
       <!-- Cappucci isolanti alle estremità -->
@@ -635,7 +634,7 @@ function renderForbiddenBadge(holeId, letter) {
   if (!h) return '';
   return `
     <g pointer-events="none">
-      <circle cx="${h.x}" cy="${h.y}" r="14.5" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="4 3"/>
+      <circle cx="${h.x}" cy="${h.y}" r="14.5" class="bb-vietato-anello" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="4 3"/>
       <circle cx="${h.x}" cy="${h.y}" r="11.5" fill="#334155" stroke="#ffffff" stroke-width="2"/>
       <text x="${h.x}" y="${h.y + 4}" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff" font-family="Inter, sans-serif">${letter}</text>
     </g>
@@ -675,17 +674,17 @@ function renderInternalTraces(q) {
 
   const out = ['<g pointer-events="none" opacity="0.34">'];
 
-  function drawGroupHighlight(groupKey, color) {
+  function drawGroupHighlight(groupKey, color, classe = '') {
     if (groupKey.startsWith('RAIL_')) {
       const rail = groupKey.replace('RAIL_', '');
       const x = COL_X[rail];
-      out.push(`<rect x="${x - 8}" y="${getRowY(1) - 8}" width="16" height="${getRowY(NUM_ROWS) - getRowY(1) + 16}" rx="6" fill="${color}"/>`);
+      out.push(`<rect class="${classe}" x="${x - 8}" y="${getRowY(1) - 8}" width="16" height="${getRowY(NUM_ROWS) - getRowY(1) + 16}" rx="6" fill="${color}"/>`);
     } else if (groupKey.startsWith('STRIP_')) {
       const [, rowStr, side] = groupKey.split('_');
       const y = getRowY(Number(rowStr));
       const x1 = side === 'LEFT' ? COL_X['a'] : COL_X['f'];
       const x2 = side === 'LEFT' ? COL_X['e'] : COL_X['j'];
-      out.push(`<rect x="${x1 - 8}" y="${y - 8}" width="${x2 - x1 + 16}" height="16" rx="6" fill="${color}"/>`);
+      out.push(`<rect class="${classe}" x="${x1 - 8}" y="${y - 8}" width="${x2 - x1 + 16}" height="16" rx="6" fill="${color}"/>`);
     }
   }
 
@@ -693,7 +692,7 @@ function renderInternalTraces(q) {
   if (!connected) {
     groupsB.forEach((g) => drawGroupHighlight(g, '#8b5cf6'));
   }
-  groupsF.forEach((g) => drawGroupHighlight(g, '#475569'));
+  groupsF.forEach((g) => drawGroupHighlight(g, '#475569', 'bb-pista-vietata'));
 
   out.push('</g>');
   return out.join('');
