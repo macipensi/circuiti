@@ -1,6 +1,7 @@
-/* Test di «Personalizza», Impostazioni e temi: node shared/js/temi.test.js
+/* Test di «Personalizza», Impostazioni, temi e testata: node shared/js/temi.test.js
    In ogni pagina devono arrivare dal nucleo, una volta sola: base.css, temi-suite.css e themes.css, prima dei fogli di Circuiti;
-   settings.js nel <head>, dopo suite.js; ui.js e poi personalizza.js. Fallisce anche se una pagina ne usa una copia, se tornano
+   settings.js nel <head>, dopo suite.js; ui.js e poi personalizza.js. Nelle app 01 e 02 anche header.js e layout.js, dopo il guscio, e
+   `data-app` deve essere l'id dell'app nelle sessioni (suite-registry.js), non quello della home (apps.js). Fallisce anche se una pagina ne usa una copia, se tornano
    le vecchie impostazioni di Circuiti o se nel nucleo mancano i temi. Durata del tema e valori predefiniti sono provati nel nucleo.
    I fogli si leggono dalla cartella `nucleo` accanto a `circuiti`, se c'è, altrimenti dal sito (serve la rete). */
 'use strict';
@@ -21,6 +22,11 @@ async function leggi(f) {
   return r.text();
 }
 
+const ambiente = { window: {} };
+ambiente.window = ambiente;
+require('vm').runInNewContext(fs.readFileSync(path.join(ROOT, 'shared', 'js', 'suite-registry.js'), 'utf8'), ambiente);
+const registro = ambiente.LogicaLab.apps;
+let conGuscio = 0;
 const pagine = ['index.html', ...fs.readdirSync(path.join(ROOT, 'apps')).map(a => 'apps/' + a + '/index.html').filter(f => fs.existsSync(path.join(ROOT, f)))];
 pagine.forEach(nome => {
   const html = fs.readFileSync(path.join(ROOT, nome), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
@@ -40,7 +46,20 @@ pagine.forEach(nome => {
   ok(suite >= 0 && suite < settings, nome + ': nel <head> suite.js va caricato prima di settings.js');
   ok(script.filter(f => nomeDi(f) === 'suite.js').length === 1 && script.filter(f => nomeDi(f) === 'settings.js').length === 1, nome + ': suite.js e settings.js vanno caricati una volta sola');
   ok(dalNucleo(script, 'js', 'ui.js') < dalNucleo(script, 'js', 'personalizza.js'), nome + ': ui.js va caricato prima di personalizza.js');
+
+  /* Testata, «Come si usa» e motto: solo le app con il guscio */
+  const mio = f => script.indexOf(path.join(ROOT, 'shared', 'js', f)), guscio = mio('suite-shell.js');
+  if (guscio < 0) return;
+  conGuscio++;
+  const testata = dalNucleo(script, 'js', 'header.js'), layout = dalNucleo(script, 'js', 'layout.js');
+  ok(testata > guscio && testata > dalNucleo(script, 'js', 'personalizza.js') && layout > testata, nome + ': header.js va caricato dopo suite-shell.js e personalizza.js, layout.js dopo header.js');
+  ok(mio('suite-registry.js') >= 0 && !script.includes(path.join(ROOT, 'apps.js')), nome + ': la testata legge suite-registry.js, non apps.js');
+  const corpo = (html.match(/<body\b[^>]*>/) || [''])[0], dato = d => (corpo.match(new RegExp('data-' + d + '="([^"]*)"')) || [])[1];
+  const id = (fs.readFileSync(path.join(ROOT, path.dirname(nome), 'app.js'), 'utf8').match(/const APP = \{\s*id: '([^']+)'/) || [])[1];
+  ok(id && dato('app') === id && registro.some(a => a.id === id), nome + ': data-app (' + dato('app') + ') deve essere APP.id (' + id + ') e stare in suite-registry.js');
+  ok(path.resolve(ROOT, path.dirname(nome), dato('root') || '.') === ROOT, nome + ': data-root deve portare alla radice della suite');
 });
+ok(conGuscio === 2, 'le app con il guscio devono essere due, trovate ' + conGuscio);
 
 /* Le vecchie impostazioni di Circuiti non devono tornare. */
 function codice(dir) {
@@ -58,6 +77,6 @@ function codice(dir) {
     ['chiaro', 'scuro', 'caldo'].forEach(t => ok(colori.includes(':root[data-tema="' + t + '"]'), 'temi-suite.css: manca il tema ' + t));
     ok(temi.includes(':root[data-tema="contrasto"]'), 'themes.css: manca l\'alto contrasto');
   } catch (e) { ok(false, 'non riesco a leggere i fogli del nucleo (' + e.message + ')'); }
-  console.log(errori ? errori + ' errori su ' + prove : 'OK: ' + prove + ' controlli su temi e impostazioni, ' + pagine.length + ' pagine, nucleo ' + (qui ? '(cartella accanto)' : '(sito pubblicato)'));
+  console.log(errori ? errori + ' errori su ' + prove : 'OK: ' + prove + ' controlli su temi, impostazioni e testata, ' + pagine.length + ' pagine, nucleo ' + (qui ? '(cartella accanto)' : '(sito pubblicato)'));
   process.exitCode = errori ? 1 : 0;
 })();

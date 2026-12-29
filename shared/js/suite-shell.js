@@ -1,10 +1,11 @@
 /* =============================================================================
  * GUSCIO COMUNE DELLE APP DELLA SUITE CIRCUITI
- * Barra superiore, percorso a livelli, sfide "in sospeso", impostazioni,
- * attestati (anteprima, PNG, stampa) e audio: uguali per tutte le app.
+ * Percorso a livelli, sfide "in sospeso", impostazioni, spiegazioni e audio:
+ * uguali per tutte le app. Testata, «Come si usa» e motto arrivano dal nucleo.
  *
  * Uso: l'app definisce prima `const APP = {...}` (vedi apps/_template/app.js),
- * poi carica questo file. Il guscio costruisce la pagina dentro #suite-root.
+ * poi carica questo file. Il guscio costruisce subito la pagina dentro #suite-root:
+ * header.js e layout.js del nucleo, caricati dopo, la trovano già pronta.
  * ========================================================================== */
 'use strict';
 
@@ -16,7 +17,7 @@ const NUM_LEVELS = LEVEL_IDS.length;
    Impostazioni del nucleo, nel tab [scheda] «Solo per questa app»; ogni app ha le proprie. L'app può aggiungerne altre
    con APP.extraSettings, nello stesso formato (vedi settings.js nel nucleo). */
 const APP_FIELDS = [
-  { id: 'soundEnabled', section: 'Suoni e tastiera', label: 'Suoni delle risposte', type: 'checkbox', default: true, help: 'Si accendono e si spengono anche dal pulsante «Audio» in alto.' },
+  { id: 'soundEnabled', section: 'Suoni e tastiera', label: 'Suoni delle risposte', type: 'checkbox', default: true },
   { id: 'showShortcuts', label: 'Scorciatoie da tastiera', type: 'checkbox', default: true, help: 'Mostra i tasti rapidi sui pulsanti.' },
   { id: 'showTraces', section: 'Durante la prova', label: 'Piste interne dopo la risposta', type: 'checkbox', default: true, help: 'Mostra la vista a raggi X dei nodi.' },
   { id: 'showCoords', label: 'Coordinate testuali A e B', type: 'checkbox', default: true, help: 'Mostra i riquadri con la sigla del foro (es. 3d).' },
@@ -115,39 +116,8 @@ function playTone(type) {
 function buildPage() {
   document.title = APP.name + ' — ' + APP.tagline;
   document.getElementById('suite-root').innerHTML = `
-  <!-- BARRA SUPERIORE -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-[1480px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <a href="../../index.html" title="Torna alla suite" class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
-          ${APP.iconSVG}
-        </a>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 truncate">${APP.name}</h1>
-            <button id="btn-rules" type="button" aria-label="Come si usa" aria-haspopup="dialog" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition shrink-0">
-              <span aria-hidden="true">ⓘ</span><span class="hidden md:inline">Come si usa</span>
-            </button>
-            <a href="../../index.html" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">Suite Circuiti</a>
-          </div>
-          <p class="text-xs text-slate-500 truncate">${APP.subtitleHTML}</p>
-        </div>
-      </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="btn-audio" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition" title="Attiva o disattiva i suoni">
-          <span id="audio-icon">🔊</span><span id="audio-label" class="hidden md:inline">Audio ON</span>
-        </button>
-        <button id="btn-theme" type="button" aria-haspopup="dialog" title="Personalizza" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
-          <span>🎨</span><span class="hidden md:inline">Personalizza</span>
-        </button>
-        <button id="btn-settings" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition">
-          <span>⚙️</span><span>Impostazioni</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
   <main class="flex-1 max-w-[1480px] w-full mx-auto px-4 sm:px-6 py-5">
+    <h1 class="visually-hidden">${APP.name}</h1>
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
             <aside class="ll-col lg:col-span-3 space-y-4">
@@ -268,40 +238,15 @@ function buildPage() {
       </aside>
 
     </div>
+    <!-- «Come si usa»: layout.js del nucleo lo sposta nel dialog [finestra]; i primi paragrafi vanno a sinistra -->
+    <details id="rules-details" open>
+      <summary class="font-bold">Come si usa</summary>
+      ${APP.rulesHTML}
+      <p>
+        Ogni grado di difficoltà ha <strong>20 prove</strong>. Non ci sono vite né punteggi: se una prova non riesce, leggi il suggerimento e vai avanti con calma. Puoi lasciare in sospeso una prova e riprenderla più tardi, e puoi cambiare grado di difficoltà quando vuoi.
+      </p>
+    </details>
   </main>
-
-  <!-- FINESTRA DI INTRODUZIONE (regola nuova) -->
-  <div id="modal-intro" class="hidden fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 flex items-center gap-2">
-        <span class="text-xl">✨</span>
-        <h3 id="intro-title" class="font-extrabold text-base text-slate-900"></h3>
-      </div>
-      <div id="intro-body" class="p-5 space-y-3 text-sm text-slate-600 leading-relaxed"></div>
-      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
-        <button id="btn-intro-ok" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 transition">Ho capito</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODALE REGOLE -->
-  <div id="modal-rules" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="font-extrabold text-base text-slate-900">Come si usa ${APP.name}</h3>
-        <button type="button" data-close-modal="modal-rules" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center font-bold">✕</button>
-      </div>
-      <div class="p-5 space-y-3 text-sm text-slate-600 leading-relaxed">
-        ${APP.rulesHTML}
-        <p class="text-xs text-slate-500">
-          Ogni grado di difficoltà ha <strong>20 prove</strong>. Non ci sono vite né punteggi: se una prova non riesce, leggi il suggerimento e vai avanti con calma. Puoi lasciare in sospeso una prova e riprenderla più tardi, e puoi cambiare grado di difficoltà quando vuoi.
-        </p>
-      </div>
-      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
-        <button type="button" data-close-modal="modal-rules" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 transition">Ho capito, iniziamo!</button>
-      </div>
-    </div>
-  </div>
   `;
 }
 
@@ -313,17 +258,15 @@ function applySettingsToDOM() {
   document.documentElement.classList.toggle('suite-testo-ampio',
     Number(comune('fontScale')) > 1 || comune('font') === 'dislessia' || comune('spazi') === 'ampia');
   document.documentElement.classList.toggle('suite-hide-shortcuts', !appSettings.showShortcuts);
-  document.getElementById('audio-icon').textContent = appSettings.soundEnabled ? '🔊' : '🔇';
-  document.getElementById('audio-label').textContent = appSettings.soundEnabled ? 'Audio ON' : 'Audio OFF';
 }
 
-/* Apre un dialog [finestra] del nucleo; se il nucleo non ha risposto, lo dice. */
-function apriDalNucleo(nome, apri) {
-  const LL = window.LogicaLab || {};
-  if (LL.settings && LL.ui && LL.personalizza) return apri(LL);
-  const nota = document.getElementById('action-note');
-  nota.textContent = '«' + nome + '» adesso non si può aprire: controlla la connessione e ricarica la pagina.';
-  nota.hidden = false;
+/* Se il nucleo non risponde non c'è la testata: resta un collegamento alle altre app («Come si usa» rimane in fondo alla pagina). */
+function senzaTestata() {
+  if (document.querySelector('.ll-header')) return;
+  const p = document.createElement('p');
+  p.className = 'px-4 sm:px-6 py-3 text-sm text-slate-700';
+  p.innerHTML = '<a href="../../index.html" class="font-bold text-indigo-700 underline">Tutte le app</a> · Alcune parti della pagina non si sono caricate: controlla la connessione e ricarica.';
+  document.body.prepend(p);
 }
 
 /* -------------------------------------------------------------------------
@@ -534,9 +477,23 @@ function maybeShowIntro() {
   const key = q.introKey;
   if (state.seenIntros.has(key) || !APP.intros[key]) return;
   state.seenIntros.add(key);
-  document.getElementById('intro-title').textContent = APP.intros[key].title;
-  document.getElementById('intro-body').innerHTML = APP.intros[key].html;
-  document.getElementById('modal-intro').classList.remove('hidden');
+  const { title, html } = APP.intros[key];
+  if (!window.LogicaLab || !LogicaLab.ui) {              // senza il nucleo la spiegazione si legge sotto i pulsanti
+    const nota = document.getElementById('action-note');
+    nota.innerHTML = '<strong>' + title + '</strong>' + html;
+    nota.hidden = false;
+    return;
+  }
+  // «Libro aperto»: il primo paragrafo a sinistra, il resto a destra
+  const corpo = document.createElement('div');
+  corpo.className = 'rules-panel';
+  corpo.innerHTML = html;
+  const ok = document.createElement('button');
+  ok.type = 'button';
+  ok.className = 'btn btn--primary';
+  ok.textContent = 'Ho capito';
+  const dlg = LogicaLab.ui.libro(title, corpo, { spiega: corpo.firstElementChild, pulsanti: ok, primo: ok });
+  ok.addEventListener('click', () => dlg.close());
 }
 
 function refreshAllUI() {
@@ -690,8 +647,7 @@ function completeCurrentLevel() {
 /* -------------------------------------------------------------------------
  * Eventi comuni
  * ---------------------------------------------------------------------- */
-const MODAL_IDS = ['modal-rules', 'modal-intro'];
-const anyModalOpen = () => MODAL_IDS.some((id) => !document.getElementById(id).classList.contains('hidden')) || Boolean(document.querySelector('[data-suite-modal], dialog[open]'));
+const anyModalOpen = () => Boolean(document.querySelector('[data-suite-modal], dialog[open]'));
 
 function bindSuiteEvents() {
   const $ = (id) => document.getElementById(id);
@@ -705,26 +661,12 @@ function bindSuiteEvents() {
     if (btn) jumpToQuestion(Number(btn.getAttribute('data-jump-question')));
   });
 
-  $('btn-rules').addEventListener('click', () => $('modal-rules').classList.remove('hidden'));
-  $('btn-audio').addEventListener('click', () => {
-    const acceso = !appSettings.soundEnabled;
-    if (SETTINGS) SETTINGS.set('local', APP.id, 'soundEnabled', acceso);      // l'evento qui sotto aggiorna la pagina
-    else { appSettings.soundEnabled = acceso; applySettingsToDOM(); }
-    if (acceso) playTone('click');
-  });
-  $('btn-theme').addEventListener('click', () => apriDalNucleo('Personalizza', (LL) => LL.personalizza.open()));
-  $('btn-settings').addEventListener('click', () => apriDalNucleo('Impostazioni', (LL) => LL.settings.open(APP.id)));
   document.addEventListener('logicalab:settings', (e) => {
     leggiImpostazioni();
     applySettingsToDOM();
     if (e.detail.appId !== APP.id) return;                 // le impostazioni comuni le applica il nucleo
     if (e.detail.id !== 'soundEnabled' && e.detail.id !== 'showShortcuts') refreshAllUI();
   });
-  $('btn-intro-ok').addEventListener('click', () => $('modal-intro').classList.add('hidden'));
-  document.querySelectorAll('[data-close-modal]').forEach((btn) => {
-    btn.addEventListener('click', () => $(btn.getAttribute('data-close-modal')).classList.add('hidden'));
-  });
-
   // Cambio di livello: i livelli sono sempre aperti, si può andare dove si vuole
   $('levels-roadmap').addEventListener('click', (e) => {
     const go = e.target.closest('[data-go-level]');
@@ -732,15 +674,15 @@ function bindSuiteEvents() {
     requestLevel(Number(go.getAttribute('data-go-level')));
   });
 
-  // Tastiera: Esc chiude le finestre, Invio verifica o passa avanti
+  // Tastiera: Esc annulla (i dialog [finestre] si chiudono da soli), Invio verifica o passa avanti
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (anyModalOpen()) MODAL_IDS.forEach((id) => $(id).classList.add('hidden'));
-      else if (APP.onEscape) APP.onEscape();
+      if (!anyModalOpen() && APP.onEscape) APP.onEscape();
       return;
     }
     if (anyModalOpen()) return;
     if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (e.key === 'Enter' && e.target.closest && e.target.closest('.ll-header, .skip-link')) return;      // Invio su un pulsante della testata lo preme
     if (APP.onKey && APP.onKey(e)) return;
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -756,8 +698,9 @@ function bindSuiteEvents() {
 /* -------------------------------------------------------------------------
  * Avvio
  * ---------------------------------------------------------------------- */
+buildPage();
 window.addEventListener('DOMContentLoaded', () => {
-  buildPage();
+  senzaTestata();
   applySettingsToDOM();
   bindSuiteEvents();
   if (APP.init) APP.init();

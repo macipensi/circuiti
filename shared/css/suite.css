@@ -94,10 +94,10 @@ button.ll-link-btn.ll-unavail { background: none !important; border: 0 !importan
 .ll-action-note { margin: 0; padding: .55rem .7rem; border-radius: .75rem; border: 1px solid #c7d2fe; background: #eef2ff; color: #1e1b4b; font-size: .78rem; line-height: 1.4; }
 .ll-action-note[hidden] { display: none; }
 
-/* Colonne ferme (come «colonne ferme» di Logica Lab 1.31.0): su schermi larghi le tre colonne restano sotto l'intestazione
+/* Colonne ferme (come «colonne ferme» di Logica Lab 1.31.0): su schermi larghi le tre colonne restano ferme
    mentre si scorre, con un'altezza massima; se il contenuto è più alto scorre dentro la colonna. Sotto 1024 px (una colonna sola) no. */
 @media (min-width: 1024px) {
-  .ll-col { position: sticky; top: 5rem; align-self: start; max-height: calc(100vh - 6rem); overflow-y: auto; overscroll-behavior: contain;
+  .ll-col { position: sticky; top: 1rem; align-self: start; max-height: calc(100vh - 2rem); overflow-y: auto; overscroll-behavior: contain;
             padding: 2px 4px 6px 2px; margin: -2px -4px -6px -2px; scrollbar-width: thin; }
 }
 
@@ -111,11 +111,14 @@ main { container: pagina / inline-size; }
     main .ll-col:first-child { grid-column: 1 / -1; order: 2; position: static; max-height: none; }
   }
 }
-/* Con testo grande, OpenDyslexic o più spazio (classe messa da suite-shell.js) la testata va a capo invece di accavallarsi; non resta fissa,
-   per non coprire troppo schermo. */
-.suite-testo-ampio header { position: static; }
-.suite-testo-ampio header > div { flex-wrap: wrap; height: auto; min-height: 4rem; padding-block: .5rem; }
-.suite-testo-ampio header h1 { white-space: normal; }
-.suite-testo-ampio .suite-card .flex:has(> .rounded-full, > span > .rounded-full) { flex-wrap: wrap; }      /* legenda della breadboard */
-.suite-testo-ampio header > div > div:first-child > div > div { flex-wrap: wrap; }
-@media (min-width: 1024px) { .suite-testo-ampio .ll-col { top: 1rem; max-height: calc(100vh - 2rem); } }
+/* Con testo grande, OpenDyslexic o più spazio (classe messa da suite-shell.js) la legenda della breadboard va a capo. */
+.suite-testo-ampio .suite-card .flex:has(> .rounded-full, > span > .rounded-full) { flex-wrap: wrap; }
+
+/* «Come si usa» e spiegazioni durante le prove, nei dialog [finestre] «Libro aperto» del nucleo: Tailwind toglie distanze e fissa testi
+   piccoli. A sinistra i colori dei punti A e B non si leggono sul fondo pieno: prendono quello del testo. */
+.ll-libro .rules-panel :is(.text-xs, .text-sm) { font-size: inherit; line-height: var(--lh); }
+.ll-libro .rules-panel > * + * { margin-top: 1.1rem; }
+.ll-libro .rules-panel ul { margin: 0; padding-left: 1.4rem; }
+.ll-libro__spiega strong { color: inherit !important; }
+#rules-details { margin-top: 1.25rem; }
+#rules-details > * + * { margin-top: .75rem; }
