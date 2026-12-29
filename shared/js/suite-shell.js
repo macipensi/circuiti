@@ -31,8 +31,8 @@ const APP_FIELDS = [
 const SETTINGS = window.LogicaLab && LogicaLab.settings;
 if (SETTINGS) {
   SETTINGS.registerLocal(APP.id, APP_FIELDS);
-  // Voci comuni che in Circuiti per ora non hanno effetto: non si mostrano.
-  SETTINGS.GLOBAL_FIELDS.filter((f) => ['showTimer', 'cornice', 'suoniSessione'].includes(f.id)).forEach((f) => { f.when = () => false; });
+  // In Circuiti il tempo non si mostra: la voce comune resta nascosta.
+  SETTINGS.GLOBAL_FIELDS.filter((f) => f.id === 'showTimer').forEach((f) => { f.when = () => false; });
 }
 const appSettings = {};
 function leggiImpostazioni() {
@@ -116,52 +116,26 @@ function playTone(type) {
 function buildPage() {
   document.title = APP.name + ' — ' + APP.tagline;
   document.getElementById('suite-root').innerHTML = `
-  <main class="flex-1 max-w-[1480px] w-full mx-auto px-4 sm:px-6 py-5">
+  <main class="container">
     <h1 class="visually-hidden">${APP.name}</h1>
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <section class="play-layout play-layout--3">
 
-            <aside class="ll-col lg:col-span-3 space-y-4">
-        <div class="suite-card bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
-          <div class="flex items-center justify-between">
-            <span id="badge-level" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">
-              Passeggiata
-            </span>
-            <span id="question-counter" class="text-xs font-bold text-slate-500">
-              Prova 1
-            </span>
-          </div>
-
-          <!-- Griglia 5x4 avanzamento domande -->
-          <div>
-            <div class="flex items-center justify-between text-[11px] font-medium text-slate-500 mb-2">
-              <span>Le tue prove</span>
-              <span id="level-progress-text"></span>
-            </div>
-            <div id="progress-grid" class="grid grid-cols-5 gap-1.5">
-              <!-- Popolato via JS -->
-            </div>
-          </div>
+      <!-- Le 20 prove: mettiProve() le sposta sotto la sessione o, sugli schermi stretti, sotto la breadboard. Senza il nucleo restano qui. -->
+      <div id="prove-box" class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span id="badge-level" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800"></span>
+          <span id="question-counter" class="text-xs font-bold text-slate-500"></span>
         </div>
-
-        <!-- Sessione di allenamento (obiettivo, resoconto) -->
-        <div id="session-panel" class="suite-card bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3"></div>
-
-        <!-- Gradi di difficoltà + accesso agli attestati -->
-        <div class="suite-card bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Gradi di difficoltà</h2>
-            
-          </div>
-          <div id="level-note" class="space-y-2"></div>
-          <div id="levels-roadmap" class="space-y-2">
-            <!-- Popolato via JS -->
-          </div>
+        <div class="flex items-center justify-between text-[11px] font-medium text-slate-500">
+          <span>Le tue prove</span>
+          <span id="level-progress-text"></span>
         </div>
-      </aside>
+        <div id="progress-grid"></div>
+      </div>
 
       <!-- FASCIA CENTRALE: BREADBOARD -->
-      <section class="ll-col lg:col-span-6 space-y-3">
-        <div class="suite-card bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+      <div class="game-col">
+        <div>
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div class="flex items-center gap-2 text-xs text-slate-600">${APP.legendHTML}</div>
             <div id="board-stats-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium">
@@ -169,7 +143,7 @@ function buildPage() {
               <span id="board-stats-text"></span>
             </div>
           </div>
-          <div class="w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-50/70 p-2 sm:p-3">
+          <div class="w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-50/70 bb-riquadro">
             <svg id="breadboard-svg" viewBox="0 0 660 470" class="w-full h-auto select-none block" role="img" aria-label="Breadboard interattiva"></svg>
           </div>
           <div id="board-hint-banner" class="mt-3 rounded-xl bg-slate-50 border border-slate-200/80 px-3.5 py-2.5 text-xs text-slate-600 flex items-start gap-2.5">
@@ -179,11 +153,16 @@ function buildPage() {
             </div>
           </div>
         </div>
-      </section>
+        <div class="gradi">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Gradi di difficoltà</h2>
+          <div id="level-note" class="space-y-2"></div>
+          <div id="levels-roadmap"></div>
+        </div>
+      </div>
 
       <!-- FASCIA DESTRA: PROVA E RISPOSTE -->
-      <aside class="ll-col lg:col-span-3 space-y-4">
-        <div class="suite-card bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+      <aside class="side-panel" aria-label="Prova e risposte">
+        <div class="space-y-3">
           <div>
             <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-indigo-600">Obiettivo della prova</span>
             <h2 id="objective-title" class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5 leading-snug">${typeof APP.objectiveHTML === 'function' ? '' : APP.objectiveHTML}</h2>
@@ -235,9 +214,13 @@ function buildPage() {
             <span>${APP.kbdHTML}</span>
           </div>
         </div>
+        <details class="ses-details">
+          <summary><span id="progress" class="progress-note"></span></summary>
+          <div id="pane-ses"></div>
+        </details>
       </aside>
 
-    </div>
+    </section>
     <!-- «Come si usa»: layout.js del nucleo lo sposta nel dialog [finestra]; i primi paragrafi vanno a sinistra -->
     <details id="rules-details" open>
       <summary class="font-bold">Come si usa</summary>
@@ -264,6 +247,7 @@ function applySettingsToDOM() {
 function senzaTestata() {
   if (document.querySelector('.ll-header')) return;
   const p = document.createElement('p');
+  document.documentElement.classList.add('senza-nucleo');
   p.className = 'px-4 sm:px-6 py-3 text-sm text-slate-700';
   p.innerHTML = '<a href="../../index.html" class="font-bold text-indigo-700 underline">Tutte le app</a> · Alcune parti della pagina non si sono caricate: controlla la connessione e ricarica.';
   document.body.prepend(p);
@@ -425,7 +409,7 @@ function renderRightPanel() {
     btnVerify.classList.add('hidden');
     btnNext.classList.remove('hidden');
     const label = document.getElementById('btn-next-label');
-    if (findNextUnresolvedIndex(state.questionIndex) === -1 && state.lastOutcome === 'correct') label.textContent = 'Vedi attestato';
+    if (findNextUnresolvedIndex(state.questionIndex) === -1 && state.lastOutcome === 'correct') label.textContent = 'Concludi il grado';
     else label.textContent = 'Prossima prova';
   } else {
     btnVerify.classList.toggle('hidden', Boolean(APP.noVerifyButton));
@@ -508,7 +492,7 @@ function refreshAllUI() {
  * Flusso delle sfide: risposta, sfide in sospeso, avanzamento, livelli
  * ---------------------------------------------------------------------- */
 /* Dice al resto della pagina se la prova è conclusa ma la prossima non è ancora aperta: <html data-schema-concluso="true|false"> e
-   l'evento «logicalab:schema» (lo usa la fila di tessere in session-ui.js: la tessera dopo si accende solo con «Prossima prova»). */
+   l'evento «logicalab:schema» (lo usa la fila di tessere, tiles.js nel nucleo: la tessera dopo si accende solo con «Prossima prova»). */
 function segnalaProva() {
   document.documentElement.dataset.schemaConcluso = state.answered ? 'true' : 'false';
   document.dispatchEvent(new CustomEvent('logicalab:schema'));
@@ -529,7 +513,7 @@ function submitResult(isCorrect, outcome) {
   state.lastOutcome = isCorrect ? 'correct' : outcome || 'wrong';
   if (window.LogicaLab && LogicaLab.session) {
     // Ogni sfida esaminata entra nella sessione di allenamento (livello come testo: '1', '2', ...).
-    LogicaLab.session.record({ app: APP.id, appTitle: APP.name, level: String(state.currentLevel), solved: !!isCorrect, helped: false });
+    LogicaLab.session.record({ app: APP.id, appTitle: APP.name, level: APP.levelMeta[state.currentLevel].title, solved: !!isCorrect, helped: false });
   }
   if (isCorrect) {
     state.results[state.questionIndex] = 'correct';
@@ -630,24 +614,36 @@ function completeCurrentLevel() {
   refreshAllUI();
   const lvl = state.currentLevel;
   const solved = state.results.filter((r) => r === 'correct').length;
-  if (window.LogicaLab && LogicaLab.session && LogicaLab.sessionUI && LogicaLab.sessionUI.levelEnd) {
-    LogicaLab.sessionUI.levelEnd({
-      title: APP.levelMeta[lvl].title,
-      solved,
-      total: QUESTIONS_PER_LEVEL,
-      levels: LEVEL_IDS.filter((l) => l !== lvl).map((l) => ({ n: l, title: APP.levelMeta[l].title })),
-      again: () => startLevel(lvl),
-      go: (n) => requestLevel(n, { noConfirm: true })
-    });
-  } else {
-    startLevel(lvl);
+  if (!window.LogicaLab || !LogicaLab.ui) { startLevel(lvl); return; }
+  const scelte = document.createElement('div');
+  scelte.className = 'gradi-scelta';
+  let scelta = null, dlg;
+  const pulsante = (testo, cls, fai) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = cls; b.textContent = testo;
+    b.addEventListener('click', fai);
+    return b;
+  };
+  LEVEL_IDS.filter((l) => l !== lvl).forEach((l) => scelte.appendChild(
+    pulsante('Provo il grado ' + APP.levelMeta[l].title, 'btn', () => { dlg.close(); requestLevel(l, { noConfirm: true }); })));
+  const pulsanti = [];
+  if (LogicaLab.certificate && LogicaLab.session.summary()) {
+    const res = pulsante('', 'btn btn--res', () => LogicaLab.certificate.open());
+    res.append(LogicaLab.ui.simbolo('sessione'), 'Resoconto di sessione');
+    pulsanti.push(res);
   }
+  const altre = pulsante('Altre prove di questo grado', 'btn btn--primary', () => { dlg.close(); startLevel(lvl); });
+  pulsanti.push(altre);
+  dlg = LogicaLab.ui.libro('Grado di difficoltà completato', scelte, {
+    spiega: ['Hai esaminato tutte le ' + QUESTIONS_PER_LEVEL + ' prove del grado di difficoltà ' + APP.levelMeta[lvl].title + ': ' + solved + (solved === 1 ? ' risolta.' : ' risolte.'), 'Come vuoi continuare?'],
+    pulsanti, primo: altre
+  });
 }
 
 /* -------------------------------------------------------------------------
  * Eventi comuni
  * ---------------------------------------------------------------------- */
-const anyModalOpen = () => Boolean(document.querySelector('[data-suite-modal], dialog[open]'));
+const anyModalOpen = () => Boolean(document.querySelector('dialog[open]'));
 
 function bindSuiteEvents() {
   const $ = (id) => document.getElementById(id);
@@ -682,7 +678,7 @@ function bindSuiteEvents() {
     }
     if (anyModalOpen()) return;
     if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
-    if (e.key === 'Enter' && e.target.closest && e.target.closest('.ll-header, .skip-link')) return;      // Invio su un pulsante della testata lo preme
+    if (e.key === 'Enter' && e.target.closest && e.target.closest('button:not(:disabled), a, summary')) return;      // Invio su un pulsante lo preme
     if (APP.onKey && APP.onKey(e)) return;
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -698,6 +694,28 @@ function bindSuiteEvents() {
 /* -------------------------------------------------------------------------
  * Avvio
  * ---------------------------------------------------------------------- */
+/* Le 20 prove: su schermo largo nella zona 2 della colonna della sessione (.tiles-extra, creata da tiles.js del nucleo, che va caricato prima di
+   questo file). Sotto 1200 px la sessione sta sopra la breadboard: lì le prove vanno sotto, per non spingerla giù. */
+function mettiProve() {
+  const zona = document.querySelector('.tiles-extra');
+  if (!zona) return;
+  const prove = document.getElementById('prove-box'), largo = window.matchMedia('(min-width: 1200px)');
+  const sposta = () => { if (largo.matches) zona.appendChild(prove); else document.querySelector('.gradi').before(prove); };
+  largo.addEventListener('change', sposta);
+  sposta();
+}
+
+/* I dettagli della sessione: la riga di riepilogo che si apre. Il resto (colonna, dialog [finestre], resoconto) lo mette da solo il nucleo.
+   Se il nucleo non risponde, l'app parte lo stesso, senza sessioni. */
+function mettiSessione() {
+  const det = document.querySelector('.ses-details');
+  if (!window.LogicaLab || !LogicaLab.session || !LogicaLab.sessionUI) { det.remove(); return; }
+  LogicaLab.sessionUI.mountPanel(document.getElementById('pane-ses'));
+  const riga = () => LogicaLab.sessionUI.renderLine(document.getElementById('progress'));
+  document.addEventListener('logicalab:session', riga);
+  riga();
+}
+
 buildPage();
 window.addEventListener('DOMContentLoaded', () => {
   senzaTestata();
@@ -705,10 +723,8 @@ window.addEventListener('DOMContentLoaded', () => {
   bindSuiteEvents();
   if (APP.init) APP.init();
   // session.js arriva dal nucleo: se non risponde, l'app parte lo stesso, senza sessioni.
-  if (window.LogicaLab && LogicaLab.session && LogicaLab.sessionUI) {
-    LogicaLab.sessionUI.initBanner();
-    LogicaLab.sessionUI.mountPanel(document.getElementById('session-panel'));
-  }
+  mettiProve();
+  mettiSessione();
   if (window.LogicaLab && LogicaLab.levelHints) {
     LogicaLab.levelHints.init({
       appId: APP.id,

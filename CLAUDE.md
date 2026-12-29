@@ -24,9 +24,9 @@ In `metaprogetto01` si scrive solo nella cartella `circuiti/`, previa mia confer
 
 ## Dipendenze
 - **La home usa dal nucleo dal vivo** `home.js` e `home.css`, con `apps.js` (formato di Logica Lab), `shared/js/suite.js` e `shared/css/home-adatta.css`.
-- **App 01 e 02 caricano dal nucleo dal vivo** anche `levels.js`, `messages.js`, `tiles-core.js` (dal 27 dicembre 2026) e `session.js` (dal 28 dicembre 2026). Una modifica su `main` del nucleo ci arriva subito.
+- **App 01 e 02 caricano dal nucleo dal vivo** anche `levels.js`, `messages.js`, `tiles-core.js` (dal 27 dicembre 2026), `session.js` (dal 28 dicembre 2026) e la parte visibile delle sessioni (dal 29 dicembre 2026: `certificate.js`, `session-text.js`, `session-sound.js`, `session-ui.js`, `time-bar.js`, `tiles.js`), tutti prima di `suite-shell.js`. Una modifica su `main` del nucleo ci arriva subito.
 - **Base comune, «Personalizza» e Impostazioni (dal 28 dicembre 2026):** tutte le pagine caricano dal nucleo `base.css`, `temi-suite.css` e `themes.css`, prima dei fogli di Circuiti, e `settings.js`, `ui.js`, `personalizza.js`. Le voci solo di Circuiti sono registrate con `registerLocal()` in `suite-shell.js`.
-- **Testata e «Come si usa» (dal 29 dicembre 2026):** le app 01 e 02 caricano dal nucleo `header.js` e `layout.js`, dopo `suite-shell.js`, che costruisce subito la pagina. I dialog [finestre] delle sessioni sono ancora di Circuiti.
+- **Testata e «Come si usa» (dal 29 dicembre 2026):** le app 01 e 02 caricano dal nucleo `header.js` e `layout.js`, dopo `suite-shell.js`, che costruisce subito la pagina.
 - **Nessuna copia del nucleo:** `shared/core/` e `shared/css/temi-suite.css` sono state tolte il 28 dicembre 2026 (restano nella storia di Git). L'originale è nel `nucleo` (`v1/js/`, `v1/css/`). I test falliscono se una pagina torna a usare una copia.
 - **Se il nucleo non risponde** le app 01 e 02 si aprono, ma senza sessioni, con i colori e le impostazioni iniziali; senza testata: una riga in alto lo dice e porta a «Tutte le app»; «Come si usa» resta in fondo alla pagina (provato il 29 dicembre).
 - **Due elenchi di app, entrambi in `LogicaLab.apps`:** `apps.js` (home, id come `01-breadboard-trainer`) e `shared/js/suite-registry.js` (sessioni e testata, id `trainer` e `connector`). `data-app` nelle pagine usa questi ultimi: con gli altri la testata non trova il nome e le impostazioni dell'app si perdono.
@@ -39,7 +39,9 @@ In `metaprogetto01` si scrive solo nella cartella `circuiti/`, previa mia confer
 - **`prova.js` del nucleo** inizia una sessione anche qui: deve prima chiudere «Come si usa», che si apre da solo.
 - **`.btn` e `.card` esistono sia nel nucleo sia in `components.css`:** le regole di Circuiti per `.btn` escludono i dialog [finestre] del nucleo; senza, le scelte in Impostazioni diventano illeggibili.
 - **Alto contrasto:** `temi-suite.css` non ha i suoi colori; `temi.css` li ricava da `themes.css`.
-- **Voci nascoste in Impostazioni:** quando Circuiti avrà la parte visibile delle sessioni del nucleo, cornice e suoni della sessione vanno mostrati di nuovo (`suite-shell.js`).
+- **Misure delle colonne:** la pagina è quella del nucleo; `suite.css` ridefinisce `--col-lato` e `--col-gioco`. Senza, a 1366 × 768 la colonna della breadboard scende a 440 px.
+- **Colore dei `.btn`:** `temi.css` dà il testo dei pulsanti pieni a ogni `.btn` di Circuiti, ma non dentro `.play-layout`, `.ll-header` e i dialog [finestre] del nucleo: lì sarebbe bianco su bianco.
+- **Voce nascosta in Impostazioni:** «Mostra il tempo» (`suite-shell.js`), perché Circuiti è senza timer.
 - **«Meno movimento» nel sistema operativo:** `base.css` ferma tutte le animazioni, anche i fori che pulsano. È voluto.
 - **Se cambia `session.js` nel nucleo** controlla l'effetto sulle sessioni salvate e lancia `node shared/js/chiavi.test.js`.
 - **`apps/_template` è superato rispetto a 01 e 02:** non usa `suite-shell.js` né le sessioni, e `progress.js` blocca i gradi in sequenza, contro la regola «sempre aperti».
@@ -67,7 +69,6 @@ Le regole di progettazione sono nel README.
 Prossimi passi suggeriti da Claude, in ordine:
 1. Aggiornare `_template` al guscio comune prima di iniziare le app 03–09.
 2. Ripulire le parti vecchie del README.
-3. Portare dal nucleo la parte visibile delle sessioni (l'intento c'è, tempi e modi no).
 
 Ramo separato e unione a `main` dopo il mio ok: ⚠ prassi usata più volte, non una regola fissa (il livello 4 è andato direttamente su `main`).
 
@@ -82,5 +83,5 @@ npm install && npm run build        # solo per nuove classi Tailwind (⚠ non pr
 - Verificato il 28 dicembre (Node 22): i due test passano. Il 27 dicembre, sul sito pubblicato, app 01 e 02 e Logica Lab tengono sessioni separate, in entrambe le direzioni.
 - ⚠ Non provati: uso completo delle app (nel Trainer solo una risposta con un clic, nel Connector solo da codice), PC di scuola, tocco.
 - `chiavi.test.js` legge i file comuni dalla cartella `nucleo` accanto a `circuiti`, se c'è, altrimenti dal sito (serve la rete), e scrive quale ha usato. Fallisce se una pagina, anche `apps/_template`, ne carica una copia.
-- `temi.test.js` fa lo stesso, in tutte le pagine, per `base.css`, `temi-suite.css`, `themes.css`, `settings.js`, `ui.js` e `personalizza.js` (anche l'ordine); nelle app 01 e 02 anche per `header.js`, `layout.js` e `data-app`.
+- `temi.test.js` fa lo stesso, in tutte le pagine, per `base.css`, `temi-suite.css`, `themes.css`, `settings.js`, `ui.js` e `personalizza.js` (anche l'ordine); nelle app 01 e 02 anche per i file delle sessioni, `header.js`, `layout.js` e `data-app`.
 - I test coprono tema, testata, nucleo e chiavi, non la logica delle due app.

@@ -1,6 +1,6 @@
 /* Test di «Personalizza», Impostazioni, temi e testata: node shared/js/temi.test.js
    In ogni pagina devono arrivare dal nucleo, una volta sola: base.css, temi-suite.css e themes.css, prima dei fogli di Circuiti;
-   settings.js nel <head>, dopo suite.js; ui.js e poi personalizza.js. Nelle app 01 e 02 anche header.js e layout.js, dopo il guscio, e
+   settings.js nel <head>, dopo suite.js; ui.js e poi personalizza.js. Nelle app 01 e 02 anche i file delle sessioni, prima del guscio, header.js e layout.js, dopo, e
    `data-app` deve essere l'id dell'app nelle sessioni (suite-registry.js), non quello della home (apps.js). Fallisce anche se una pagina ne usa una copia, se tornano
    le vecchie impostazioni di Circuiti o se nel nucleo mancano i temi. Durata del tema e valori predefiniti sono provati nel nucleo.
    I fogli si leggono dalla cartella `nucleo` accanto a `circuiti`, se c'è, altrimenti dal sito (serve la rete). */
@@ -53,6 +53,10 @@ pagine.forEach(nome => {
   conGuscio++;
   const testata = dalNucleo(script, 'js', 'header.js'), layout = dalNucleo(script, 'js', 'layout.js');
   ok(testata > guscio && testata > dalNucleo(script, 'js', 'personalizza.js') && layout > testata, nome + ': header.js va caricato dopo suite-shell.js e personalizza.js, layout.js dopo header.js');
+  /* Sessione: tiles.js crea la colonna dove il guscio mette le prove; il pulsante «Tutte le sessioni» lo mette la testata. */
+  const sessione = ['session.js', 'certificate.js', 'session-text.js', 'session-sound.js', 'session-ui.js', 'tiles-core.js', 'time-bar.js', 'tiles.js'].map(f => dalNucleo(script, 'js', f));
+  ok(sessione.every((p, i) => p >= 0 && (!i || p > sessione[i - 1])) && sessione[7] < guscio, nome + ': i file delle sessioni vanno caricati in ordine, prima di suite-shell.js');
+  ok(mio('session-ui.js') < 0, nome + ': session-ui.js di Circuiti non deve tornare');
   ok(mio('suite-registry.js') >= 0 && !script.includes(path.join(ROOT, 'apps.js')), nome + ': la testata legge suite-registry.js, non apps.js');
   const corpo = (html.match(/<body\b[^>]*>/) || [''])[0], dato = d => (corpo.match(new RegExp('data-' + d + '="([^"]*)"')) || [])[1];
   const id = (fs.readFileSync(path.join(ROOT, path.dirname(nome), 'app.js'), 'utf8').match(/const APP = \{\s*id: '([^']+)'/) || [])[1];

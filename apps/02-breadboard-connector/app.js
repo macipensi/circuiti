@@ -1,5 +1,5 @@
 /* Breadboard Connector — motore dell'app.
- * Il guscio comune (barra laterale, livelli, impostazioni, attestato) è in shared/js/suite-shell.js */
+ * Il guscio comune (pagina, prove, gradi, impostazioni) è in shared/js/suite-shell.js */
 
 const APP = {
   id: 'connector',
