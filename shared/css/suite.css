@@ -40,10 +40,6 @@ html.suite-hide-shortcuts #kbd-footer { display: none !important; }
   animation: pulseRing 2.2s ease-in-out infinite;
 }
 
-/* Benvenuto in Maestro: comparsa morbida (base.css del nucleo la ferma con «Riduci le animazioni» e con prefers-reduced-motion) */
-@keyframes maestroIn { from { opacity: 0; transform: translateY(-6px) scale(.98); box-shadow: 0 0 0 0 rgba(124, 58, 237, .35); } to { opacity: 1; transform: none; box-shadow: 0 0 0 6px rgba(124, 58, 237, 0); } }
-.maestro-in { border-color: #c4b5fd !important; background: #f5f3ff !important; animation: maestroIn .9s ease-out both; }
-
 /* Stampa attestato */
 @media print {
   body * { visibility: hidden !important; }
@@ -61,13 +57,18 @@ html.suite-hide-shortcuts #kbd-footer { display: none !important; }
 .jumper-shadow { filter: drop-shadow(0px 2px 2px rgba(15, 23, 42, 0.24)); }
 button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
 
-/* Pulsanti non disponibili (suite-shell.js, segnaDisponibile): restano visibili ma tratteggiati e grigi; premuti, spiegano perché.
-   Come .btn--unavailable di Logica Lab. Il tratteggio, non solo il colore, li distingue (anche in bianco e nero). */
-button.ll-unavail { background: #f8fafc !important; color: #64748b !important; border: 2px dashed #94a3b8 !important; box-shadow: none !important; cursor: not-allowed; }
-button.ll-unavail:hover { background: #f1f5f9 !important; }
-button.ll-link-btn.ll-unavail { background: none !important; border: 0 !important; text-decoration: none; opacity: .6; }
-.ll-action-note { margin: 0; padding: .55rem .7rem; border-radius: .75rem; border: 1px solid #c7d2fe; background: #eef2ff; color: #1e1b4b; font-size: .78rem; line-height: 1.4; }
-.ll-action-note[hidden] { display: none; }
+/* Colonna destra: pulsanti, zone e messaggi sono quelli del nucleo (base.css). Qui solo ciò che è di Circuiti. */
+.side-panel .btn--link { padding: 0; min-height: 32px; font-size: .8rem; }
+.side-panel > .zone-note { margin-top: var(--gap); }
+.risposta__sotto { opacity: .8; }
+.risposta.risposta:disabled { opacity: .55; cursor: not-allowed; }
+.risposta.risposta--scelta:disabled { opacity: 1; border: 2px solid var(--brand); background: var(--brand-soft); }
+#app-actions > #answer-buttons { gap: .5rem; }
+#feedback strong { font-weight: 700; }
+/* Scelta del grado sotto la breadboard. Tailwind toglie i punti dell'elenco nella scheda del grado. */
+.topbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .75rem; font-weight: 600; }
+.grade-info { margin-top: .5rem; }
+.grade-info__lista { list-style: disc; }
 
 /* Le tre colonne sono quelle del nucleo (.play-layout--3): qui solo le misure. La breadboard ha la precedenza, le colonne laterali prendono
    il resto. Nel nucleo la colonna centrale segue l'altezza dello schermo, perché gli schemi sono quadrati: qui no. */
@@ -78,9 +79,6 @@ button.ll-link-btn.ll-unavail { background: none !important; border: 0 !importan
 .bb-riquadro { padding: .35rem; }
 .game-col > #prove-box, .gradi-scelta { margin-top: .75rem; }
 .gradi-scelta { display: flex; flex-wrap: wrap; gap: .75rem; }
-.gradi { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--line); }
-.gradi > * + * { margin-top: .5rem; }
-#levels-roadmap { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); }
 #progress-grid { display: grid; gap: .35rem; grid-template-columns: repeat(5, 1fr); }
 @media (max-width: 1199px) { #progress-grid { grid-template-columns: repeat(10, 1fr); } }
 @media (max-width: 860px) { .play-layout--3 { grid-template-columns: minmax(0, 1fr); } }
@@ -97,7 +95,11 @@ main { container: pagina / inline-size; }
   /* Con il testo ampio, se la colonna è più alta dello schermo, scorre tutta: altrimenti sessione e prove si coprono. */
   .suite-testo-ampio .play-layout--tiles.play-layout .tiles { flex: none; }
 }
-/* Se il nucleo non risponde (classe messa da suite-shell.js) mancano le colonne: bastano queste. */
+/* Se il nucleo non risponde (classe messa da suite-shell.js) mancano le colonne e lo stile dei pulsanti: bastano questi. */
+.senza-nucleo :is(.side-panel .btn, #level) { border: 2px solid #64748b; border-radius: .75rem; padding: .5rem .75rem; margin-top: .5rem; }
+.senza-nucleo .side-panel .btn--primary { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+.senza-nucleo .side-panel .btn--unavailable { background: #f8fafc; color: #64748b; border-style: dashed; }
+.senza-nucleo .feedback, .senza-nucleo .zone-note { border: 1px solid #94a3b8; border-radius: .75rem; padding: .6rem .75rem; margin-top: .75rem; }
 .senza-nucleo .container { max-width: 1480px; margin: 0 auto; padding: 1.25rem 1rem; }
 .senza-nucleo .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .senza-nucleo .play-layout.play-layout { display: grid; gap: 1.25rem; align-items: start; grid-template-columns: minmax(0, 1fr); }

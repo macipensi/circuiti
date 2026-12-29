@@ -56,6 +56,10 @@ pagine.forEach(nome => {
   /* Sessione: tiles.js crea la colonna dove il guscio mette le prove; il pulsante «Tutte le sessioni» lo mette la testata. */
   const sessione = ['session.js', 'certificate.js', 'session-text.js', 'session-sound.js', 'session-ui.js', 'tiles-core.js', 'time-bar.js', 'tiles.js'].map(f => dalNucleo(script, 'js', f));
   ok(sessione.every((p, i) => p >= 0 && (!i || p > sessione[i - 1])) && sessione[7] < guscio, nome + ': i file delle sessioni vanno caricati in ordine, prima di suite-shell.js');
+  /* Scelta del grado: suggerimenti e scheda dal nucleo, dopo il guscio che crea #level. */
+  const aiuti = dalNucleo(script, 'js', 'level-hints.js'), scheda = dalNucleo(script, 'js', 'grade-info.js');
+  ok(aiuti > guscio && scheda > aiuti, nome + ': level-hints.js e grade-info.js vanno caricati dal nucleo, dopo suite-shell.js, in quest\'ordine');
+  ok(mio('level-hints.js') < 0, nome + ': level-hints.js di Circuiti non deve tornare');
   ok(mio('session-ui.js') < 0, nome + ': session-ui.js di Circuiti non deve tornare');
   ok(mio('suite-registry.js') >= 0 && !script.includes(path.join(ROOT, 'apps.js')), nome + ': la testata legge suite-registry.js, non apps.js');
   const corpo = (html.match(/<body\b[^>]*>/) || [''])[0], dato = d => (corpo.match(new RegExp('data-' + d + '="([^"]*)"')) || [])[1];

@@ -11,19 +11,19 @@ LogicaLab.apps = [
     id: 'trainer',
     title: 'Breadboard Trainer',
     fasce: {
-      base: { livello: '1', significato: '1–2 fili blu · 1 resistenza' },
-      intermedio: { livello: '2', significato: '2–4 fili blu · 1–2 resistenze' },
-      avanzato: { livello: '3', significato: '4–5 fili blu · 2–3 resistenze' }
+      base: { livello: '1', significato: '1–2 fili blu · 1 resistenza', dettagli: ['Alleni strisce, solco centrale e binari.'] },
+      intermedio: { livello: '2', significato: '2–4 fili blu · 1–2 resistenze', dettagli: ['I percorsi sono fatti di più tratti.'] },
+      avanzato: { livello: '3', significato: '4–5 fili blu · 2–3 resistenze', dettagli: ['Le reti sono articolate.'] }
     }
   },
   {
     id: 'connector',
     title: 'Breadboard Connector',
     fasce: {
-      base: { livello: '1', significato: '1–2 collegamenti blu già presenti' },
-      intermedio: { livello: '2', significato: '3–4 collegamenti blu, percorsi multi-tratto' },
-      avanzato: { livello: '3', significato: '5–6 collegamenti blu, reti articolate' },
-      maestro: { livello: '4', significato: 'Due fili verdi e nodi intermedi' }
+      base: { livello: '1', significato: '1–2 collegamenti blu già presenti', dettagli: ['Aggiungi un solo filo verde.', 'Sfrutta le strisce orizzontali e i primi binari verticali.'] },
+      intermedio: { livello: '2', significato: '3–4 collegamenti blu, percorsi multi-tratto', dettagli: ['Aggiungi un solo filo verde.', 'Ci sono percorsi multi-tratto e nodi ramificati.'] },
+      avanzato: { livello: '3', significato: '5–6 collegamenti blu, reti articolate', dettagli: ['Aggiungi un solo filo verde.', 'Le reti sono articolate e i nodi complessi.'] },
+      maestro: { livello: '4', significato: 'Due fili verdi e nodi intermedi', dettagli: ['Hai due fili verdi e devi passare da un nodo intermedio.', 'Dall\'ottava prova compare il punto C, dalla quindicesima anche D: non devono restare collegati ad A o B.', 'Ci vogliono pazienza e metodo.'] }
     }
   }
 ];

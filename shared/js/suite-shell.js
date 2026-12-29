@@ -1,6 +1,6 @@
 /* =============================================================================
  * GUSCIO COMUNE DELLE APP DELLA SUITE CIRCUITI
- * Percorso a livelli, sfide "in sospeso", impostazioni, spiegazioni e audio:
+ * Scelta del grado, sfide "in sospeso", impostazioni, spiegazioni e audio:
  * uguali per tutte le app. Testata, «Come si usa» e motto arrivano dal nucleo.
  *
  * Uso: l'app definisce prima `const APP = {...}` (vedi apps/_template/app.js),
@@ -153,66 +153,69 @@ function buildPage() {
             </div>
           </div>
         </div>
-        <div class="gradi">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Gradi di difficoltà</h2>
-          <div id="level-note" class="space-y-2"></div>
-          <div id="levels-roadmap"></div>
+        <!-- Sotto il selettore il nucleo mette la scheda del grado (grade-info.js) e l'avviso gentile (level-hints.js) -->
+        <div class="topbar">
+          <label for="level">Grado di difficoltà:</label>
+          <select id="level" class="btn" autocomplete="off">${LEVEL_IDS.map((l) => `<option value="${l}">${APP.levelMeta[l].title}</option>`).join('')}</select>
         </div>
       </div>
 
       <!-- FASCIA DESTRA: PROVA E RISPOSTE -->
-      <aside class="side-panel" aria-label="Prova e risposte">
-        <div class="space-y-3">
-          <div>
-            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-indigo-600">Obiettivo della prova</span>
-            <h2 id="objective-title" class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5 leading-snug">${typeof APP.objectiveHTML === 'function' ? '' : APP.objectiveHTML}</h2>
-          </div>
+      <aside class="card side-panel stack" aria-label="Prova e risposte">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-indigo-600">Obiettivo della prova</span>
+          <h2 id="objective-title" class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5 leading-snug">${typeof APP.objectiveHTML === 'function' ? '' : APP.objectiveHTML}</h2>
+        </div>
 
-          <div id="coords-box" class="grid grid-cols-2 gap-2">
-            <div class="rounded-lg bg-amber-50/70 border border-amber-200/80 px-2.5 py-1.5 flex items-center justify-between">
-              <span class="text-[11px] font-bold text-amber-700">Punto A</span>
-              <span id="coord-a-label" class="font-mono-code text-xs font-extrabold text-slate-900">—</span>
-            </div>
-            <div class="rounded-lg bg-violet-50/70 border border-violet-200/80 px-2.5 py-1.5 flex items-center justify-between">
-              <span class="text-[11px] font-bold text-violet-700">Punto B</span>
-              <span id="coord-b-label" class="font-mono-code text-xs font-extrabold text-slate-900">—</span>
-            </div>
+        <div id="coords-box" class="grid grid-cols-2 gap-2">
+          <div class="rounded-lg bg-amber-50/70 border border-amber-200/80 px-2.5 py-1.5 flex items-center justify-between">
+            <span class="text-[11px] font-bold text-amber-700">Punto A</span>
+            <span id="coord-a-label" class="font-mono-code text-xs font-extrabold text-slate-900">—</span>
           </div>
+          <div class="rounded-lg bg-violet-50/70 border border-violet-200/80 px-2.5 py-1.5 flex items-center justify-between">
+            <span class="text-[11px] font-bold text-violet-700">Punto B</span>
+            <span id="coord-b-label" class="font-mono-code text-xs font-extrabold text-slate-900">—</span>
+          </div>
+        </div>
 
+        <div class="zone zone-op stack" role="group" aria-label="Comandi">
           <!-- Controlli specifici dell'app -->
           <div id="app-actions">${APP.actionsHTML}</div>
+          <button id="btn-verify" type="button" data-ll-name="Verifica" aria-disabled="true" class="btn btn--primary w-full flex items-center justify-center gap-2">
+            <span>${APP.verifyLabel || 'Verifica'}</span>
+            <span class="kbd-hint text-[11px] font-mono-code px-1.5 py-0.5 rounded bg-white/20">Invio</span>
+          </button>
+        </div>
+        <div id="zona-uscita" class="zone zone-exit stack" role="group" aria-label="Uscita dalla prova">
+          <button id="btn-defer" type="button" data-ll-name="Lascia in sospeso" class="btn w-full flex items-center justify-center gap-1.5" title="Rimanda questa prova e falla per ultima in questo grado di difficoltà"></button>
+          <button id="btn-next" type="button" data-ll-name="Prossima prova" class="btn btn--primary hidden w-full flex items-center justify-center gap-2">
+            <span id="btn-next-label">Prossima prova</span>
+            <span class="kbd-hint text-[11px] font-mono-code px-1.5 py-0.5 rounded bg-white/20">Invio</span>
+          </button>
+        </div>
+        <p id="action-note" class="zone-note" role="status" aria-live="polite" hidden></p>
 
-          <div class="space-y-2">
-            <button id="btn-verify" type="button" data-ll-name="Verifica" aria-disabled="true" class="w-full py-2.5 px-4 rounded-xl font-bold text-sm text-white bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed shadow-sm transition flex items-center justify-center gap-2">
-              <span>${APP.verifyLabel || 'Verifica'}</span>
-              <span class="kbd-hint text-[11px] font-mono-code px-1.5 py-0.5 rounded bg-white/20">Invio</span>
-            </button>
-            <button id="btn-defer" type="button" data-ll-name="Lascia in sospeso" class="w-full py-2 px-3 rounded-xl font-semibold text-xs text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 disabled:opacity-45 disabled:cursor-not-allowed transition flex items-center justify-center gap-1.5" title="Rimanda questa prova e falla per ultima in questo grado di difficoltà"></button>
-            <button id="btn-next" type="button" data-ll-name="Prossima prova" class="hidden w-full py-2.5 px-4 rounded-xl font-bold text-sm text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition flex items-center justify-center gap-2">
-              <span id="btn-next-label">Prossima prova</span>
-              <span class="kbd-hint text-[11px] font-mono-code px-1.5 py-0.5 rounded bg-white/20">Invio</span>
-            </button>
-          </div>
-          <p id="action-note" class="ll-action-note" role="status" aria-live="polite" hidden></p>
-
-          <div id="feedback-box" class="hidden rounded-2xl border p-3 text-xs space-y-2 transition-all">
-            <div class="flex items-start gap-2.5">
-              <span id="feedback-icon" class="text-lg leading-none mt-0.5">✨</span>
-              <div class="space-y-1 flex-1">
-                <div id="feedback-title" class="font-extrabold text-sm"></div>
-                <p id="feedback-body" class="leading-relaxed"></p>
+        <!-- Il guscio ridisegna solo #feedback-mio: sotto, il nucleo (level-hints.js) aggiunge Traguardi e suggerimenti -->
+        <div id="pane-msg">
+          <div id="feedback" class="feedback" role="status" aria-live="polite" hidden>
+            <div id="feedback-mio" class="space-y-2">
+              <div class="flex items-start gap-2.5">
+                <span id="feedback-icon" class="text-lg leading-none mt-0.5">✨</span>
+                <div class="space-y-1 flex-1">
+                  <div id="feedback-title" class="font-extrabold"></div>
+                  <p id="feedback-body" class="leading-relaxed text-sm"></p>
+                </div>
               </div>
+              <div id="feedback-example" class="hidden pt-2 border-t border-slate-300 text-xs"></div>
             </div>
-            <div id="feedback-example" class="hidden pt-2 border-t border-indigo-200/70 text-[11px] text-indigo-800"></div>
           </div>
-          <div id="level-hint-box" class="space-y-2"></div>
+        </div>
 
-          <div id="note-box" class="rounded-xl bg-amber-50/90 border border-amber-200 p-2.5 text-xs text-amber-900 space-y-1">${typeof APP.noteHTML === 'function' ? '' : APP.noteHTML}</div>
+        <div id="note-box" class="zone-note space-y-1">${typeof APP.noteHTML === 'function' ? '' : APP.noteHTML}</div>
 
-          <div id="kbd-footer" class="pt-1 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-            <span>Scorciatoie:</span>
-            <span>${APP.kbdHTML}</span>
-          </div>
+        <div id="kbd-footer" class="pt-1 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+          <span>Scorciatoie:</span>
+          <span>${APP.kbdHTML}</span>
         </div>
         <details class="ses-details">
           <summary><span id="progress" class="progress-note"></span></summary>
@@ -256,7 +259,7 @@ function senzaTestata() {
 /* -------------------------------------------------------------------------
  * Disegno dell'interfaccia comune
  * ---------------------------------------------------------------------- */
-const DEFER_ICON = '<svg class="w-3 h-3 text-slate-600 shrink-0" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><polygon points="6,1.5 11,10.5 1,10.5"/></svg>';
+const DEFER_ICON = '<svg class="w-3 h-3 shrink-0" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><polygon points="6,1.5 11,10.5 1,10.5"/></svg>';
 
 function renderSidebar() {
   const meta = APP.levelMeta[state.currentLevel];
@@ -298,25 +301,6 @@ function renderSidebar() {
     })
     .join('');
 
-  document.getElementById('levels-roadmap').innerHTML = LEVEL_IDS
-    .map((l) => {
-      const m = APP.levelMeta[l];
-      const isActive = l === state.currentLevel;
-      const goBtn = `<button type="button" data-go-level="${l}" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 transition">Provalo</button>`;
-      const locked = window.LogicaLab && LogicaLab.levelHints && LogicaLab.levelHints.isLocked(l);
-      const lockBtn = `<button type="button" data-go-level="${l}" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-violet-50 text-violet-800 border border-violet-200 hover:bg-violet-100 transition">Si apre con un patto</button>`;
-      const statusTag = isActive ? '<span class="text-[11px] font-bold text-indigo-600">In corso</span>' : (locked ? lockBtn : goBtn);
-      const box = isActive ? 'border-indigo-300 bg-indigo-50/50' : 'border-slate-200/80 bg-slate-50/50';
-      return `
-        <div class="rounded-xl border p-2.5 ${box}">
-          <div class="flex items-center justify-between gap-2">
-            <div class="text-xs font-bold text-slate-800">${m.shortName}</div>
-            ${statusTag}
-          </div>
-          <p class="text-[11px] text-slate-500 mt-1 leading-snug">${m.description}</p>
-        </div>`;
-    })
-    .join('');
 }
 
 /* -------------------------------------------------------------------------
@@ -328,8 +312,8 @@ function renderSidebar() {
 function segnaDisponibile(btn, ok, motivo) {
   if (!btn) return;
   btn.removeAttribute('disabled');
-  if (ok) { btn.removeAttribute('aria-disabled'); btn.removeAttribute('data-ll-reason'); btn.classList.remove('ll-unavail'); }
-  else { btn.setAttribute('aria-disabled', 'true'); btn.setAttribute('data-ll-reason', motivo || ''); btn.classList.add('ll-unavail'); }
+  if (ok) { btn.removeAttribute('aria-disabled'); btn.removeAttribute('data-ll-reason'); btn.classList.remove('btn--unavailable'); }
+  else { btn.setAttribute('aria-disabled', 'true'); btn.setAttribute('data-ll-reason', motivo || ''); btn.classList.add('btn--unavailable'); }
 }
 function nascondiNota() {
   const n = document.getElementById('action-note');
@@ -418,41 +402,35 @@ function renderRightPanel() {
       typeof APP.verifyReason === 'function' ? APP.verifyReason(q) : 'Prima completa la prova.');
     btnNext.classList.add('hidden');
   }
+  document.getElementById('zona-uscita').hidden = btnDefer.classList.contains('hidden') && btnNext.classList.contains('hidden');
   nascondiNota();
 
   if (APP.renderActions) APP.renderActions(state, q);
 }
 
 function renderFeedbackBox() {
-  const box = document.getElementById('feedback-box');
+  const box = document.getElementById('feedback');
   const example = document.getElementById('feedback-example');
-  const hints = window.LogicaLab && LogicaLab.levelHints;
   if (!state.answered) {
-    box.classList.add('hidden');
-    if (hints) hints.clear();
+    box.hidden = true;
+    box.className = 'feedback';
+    box.querySelectorAll(':scope > .level-suggest').forEach((n) => n.remove());   // Traguardo e suggerimento della prova di prima
     return;
   }
   const q = currentQuestion();
   const fb = APP.feedback(q);
 
-  box.classList.remove('hidden');
   example.classList.add('hidden');
   document.getElementById('feedback-icon').textContent = fb.icon;
   document.getElementById('feedback-title').textContent = fb.title;
-  let body = fb.bodyHTML;
-
-  if (fb.ok) {
-    box.className = 'esito-giusto rounded-2xl border border-emerald-200 bg-emerald-50/90 p-3.5 text-xs text-emerald-900 space-y-2';
-  } else {
-    // Palette gentile indaco: mai rosso
-    box.className = 'rounded-2xl border border-indigo-200 bg-indigo-50/90 p-3.5 text-xs text-indigo-950 space-y-2';
-    if (fb.exampleHTML && appSettings.showExample) {
-      example.classList.remove('hidden');
-      example.innerHTML = fb.exampleHTML;
-    }
+  document.getElementById('feedback-body').innerHTML = fb.bodyHTML;
+  if (!fb.ok && fb.exampleHTML && appSettings.showExample) {
+    example.classList.remove('hidden');
+    example.innerHTML = fb.exampleHTML;
   }
-  document.getElementById('feedback-body').innerHTML = body;
-  if (hints) hints.afterAnswer();
+  // Le classi le legge il nucleo: senza feedback--fine, dopo una svista non suggerirebbe un grado più facile. Mai rosso.
+  box.className = 'feedback ' + (fb.ok ? 'feedback--ok' : 'feedback--hint feedback--fine');
+  box.hidden = false;
 }
 
 function maybeShowIntro() {
@@ -587,19 +565,35 @@ function nextStep() {
   refreshAllUI();
 }
 
-/* Cambio di livello: i livelli sono sempre aperti, tranne Maestro (si apre con un patto, vedi level-hints.js). */
-function requestLevel(target, opts) {
-  if (target === state.currentLevel) return;
-  const hints = window.LogicaLab && LogicaLab.levelHints;
-  if (hints && !hints.canEnter(target)) return;
+/* Il grado si sceglie in #level: sempre aperto, tranne la Leggenda, che si apre con un patto (lo controlla level-hints.js, nel nucleo).
+   Anche i cambi decisi dal programma passano da lì, così il nucleo aggiorna avviso e scheda. */
+function scegliGrado(level) {
+  const sel = document.getElementById('level');
+  sel.value = String(level);
+  sel.dispatchEvent(new Event('change'));
+}
+
+function leggendaChiusa(level) {
+  const LL = window.LogicaLab || {};
+  const app = (LL.apps || []).find((a) => a.id === APP.id);
+  return Boolean(app && LL.levels && LL.session && LL.levels.fasciaDiLivello(app, String(level)) === 'maestro'
+    && LL.session.maestroMancano(APP.id).length);
+}
+
+/* La conferma si chiede solo se è lo studente a cambiare la casella a prove iniziate (non per i pulsanti del suggerimento e di fine grado).
+   In cattura, su document: parte prima del nucleo, che così non vede un cambio rifiutato. */
+function confermaGrado(e) {
+  if (e.target.id !== 'level' || !e.isTrusted) return;
   const inProgress = state.results.some((r) => r === 'correct' || r === 'wrong');
-  if (inProgress && !(opts && opts.noConfirm) && !window.confirm('Cambiando grado di difficoltà ricominci con un nuovo gruppo di prove. Vuoi andare?')) return;
-  if (hints) hints.announce(target);
-  startLevel(target);
+  if (!inProgress || leggendaChiusa(e.target.value)) return;
+  if (window.confirm('Cambiando grado di difficoltà ricominci con un nuovo gruppo di prove. Vuoi andare?')) return;
+  e.target.value = String(state.currentLevel);
+  e.stopPropagation();
 }
 
 function startLevel(level) {
   state.currentLevel = level;
+  document.getElementById('level').value = String(level);
   state.questionIndex = 0;
   state.questions = APP.generateLevelQuestions(level);
   state.results = Array(QUESTIONS_PER_LEVEL).fill(null);
@@ -625,7 +619,7 @@ function completeCurrentLevel() {
     return b;
   };
   LEVEL_IDS.filter((l) => l !== lvl).forEach((l) => scelte.appendChild(
-    pulsante('Provo il grado ' + APP.levelMeta[l].title, 'btn', () => { dlg.close(); requestLevel(l, { noConfirm: true }); })));
+    pulsante('Provo il grado ' + APP.levelMeta[l].title, 'btn', () => { dlg.close(); scegliGrado(l); })));
   const pulsanti = [];
   if (LogicaLab.certificate && LogicaLab.session.summary()) {
     const res = pulsante('', 'btn btn--res', () => LogicaLab.certificate.open());
@@ -663,11 +657,11 @@ function bindSuiteEvents() {
     if (e.detail.appId !== APP.id) return;                 // le impostazioni comuni le applica il nucleo
     if (e.detail.id !== 'soundEnabled' && e.detail.id !== 'showShortcuts') refreshAllUI();
   });
-  // Cambio di livello: i livelli sono sempre aperti, si può andare dove si vuole
-  $('levels-roadmap').addEventListener('click', (e) => {
-    const go = e.target.closest('[data-go-level]');
-    if (!go) return;
-    requestLevel(Number(go.getAttribute('data-go-level')));
+  document.addEventListener('change', confermaGrado, true);
+  // Dopo il nucleo: se la Leggenda è ancora chiusa, level-hints.js ferma l'evento e qui non arriva.
+  $('level').addEventListener('change', (e) => {
+    const n = Number(e.target.value);
+    if (n !== state.currentLevel) startLevel(n);
   });
 
   // Tastiera: Esc annulla (i dialog [finestre] si chiudono da soli), Invio verifica o passa avanti
@@ -700,7 +694,7 @@ function mettiProve() {
   const zona = document.querySelector('.tiles-extra');
   if (!zona) return;
   const prove = document.getElementById('prove-box'), largo = window.matchMedia('(min-width: 1200px)');
-  const sposta = () => { if (largo.matches) zona.appendChild(prove); else document.querySelector('.gradi').before(prove); };
+  const sposta = () => { if (largo.matches) zona.appendChild(prove); else document.querySelector('.topbar').before(prove); };
   largo.addEventListener('change', sposta);
   sposta();
 }
@@ -725,13 +719,6 @@ window.addEventListener('DOMContentLoaded', () => {
   // session.js arriva dal nucleo: se non risponde, l'app parte lo stesso, senza sessioni.
   mettiProve();
   mettiSessione();
-  if (window.LogicaLab && LogicaLab.levelHints) {
-    LogicaLab.levelHints.init({
-      appId: APP.id,
-      levelName: (n) => (APP.levelMeta[n] || {}).shortName || '',
-      goTo: (n) => requestLevel(n, { noConfirm: true })
-    });
-  }
   document.addEventListener('logicalab:session', renderSidebar);
   startLevel(1);
 });

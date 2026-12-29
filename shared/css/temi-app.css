@@ -53,13 +53,6 @@ html[data-tema] .ring-slate-900 { --tw-ring-color: var(--tema-testo); }
 html[data-tema] .bg-indigo-600, html[data-tema] .bg-indigo-600 .text-white { color: var(--tema-su-pulsanti); }
 html[data-tema] button:focus-visible, html[data-tema] a:focus-visible, html[data-tema] select:focus-visible, html[data-tema] input:focus-visible { outline-color: var(--tema-pulsanti); }
 
-/* scheda della sessione e avvisi (suite.css) */
-html[data-tema] .ll-action-note { background: var(--tema-pulsanti-tenue); border-color: var(--tema-pulsanti-linea); color: var(--tema-testo); }
-html[data-tema] button.ll-unavail { background: var(--tema-riquadri) !important; color: var(--tema-testo-tenue) !important; border-color: var(--tema-bordo) !important; }
-html[data-tema] button.ll-unavail:hover { background: var(--tema-riquadri-2) !important; }
-html[data-tema] button.ll-link-btn.ll-unavail { background: none !important; }
-html[data-tema] button.ll-unavail .kbd-hint { background: transparent; }
-
 /* Scuro e alto contrasto: riquadri colorati chiari */
 html:is([data-tema="scuro"], [data-tema="contrasto"]) .bg-amber-50\/70,
 html:is([data-tema="scuro"], [data-tema="contrasto"]) .bg-amber-50\/90 { background-color: #3a2e12; }
@@ -87,18 +80,13 @@ html:is([data-tema="scuro"], [data-tema="contrasto"]) .text-rose-600 { color: #f
 html:is([data-tema="scuro"], [data-tema="contrasto"]) .text-violet-600,
 html:is([data-tema="scuro"], [data-tema="contrasto"]) .text-violet-700,
 html:is([data-tema="scuro"], [data-tema="contrasto"]) .text-violet-800 { color: #c9bcfd; }
-html:is([data-tema="scuro"], [data-tema="contrasto"]) .maestro-in { border-color: #54439a !important; background: #2a2147 !important; }
 
-/* solo alto contrasto: bordi netti e pulsanti colorati più scuri, con il testo bianco ben leggibile */
+/* solo alto contrasto: bordi netti */
 html[data-tema="contrasto"] :is(.border-amber-200, .border-amber-200\/80) { border-color: #ffc266; }
 html[data-tema="contrasto"] :is(.border-violet-200, .border-violet-200\/80) { border-color: #c9bcfd; }
 html[data-tema="contrasto"] :is(.border-emerald-200, .border-emerald-400) { border-color: #7dffa0; }
-html[data-tema="contrasto"] :is(.bg-emerald-600, .hover\:bg-emerald-700:hover) { background-color: #00572a; box-shadow: inset 0 0 0 2px #7dffa0; }
-html[data-tema="contrasto"] :is(.bg-amber-600, .hover\:bg-amber-700:hover) { background-color: #6b3d00; box-shadow: inset 0 0 0 2px #ffc266; }
-html[data-tema="contrasto"] :is(.bg-slate-600, .hover\:bg-slate-700:hover) { background-color: #2b3140; box-shadow: inset 0 0 0 2px #e6e6e6; }
 
-/* «Giusto» (segni in suite-shell.js) prende i colori del nucleo quando si scelgono quelli per il daltonismo, e in alto contrasto */
-html:is([data-stati="daltonici"], [data-tema="contrasto"]) .esito-giusto { background-color: var(--ok-soft); border-color: var(--ok-line); color: var(--ok-text); }
+/* «Giusto» nelle 20 prove (suite-shell.js) prende i colori del nucleo quando si scelgono quelli per il daltonismo, e in alto contrasto */
 html:is([data-stati="daltonici"], [data-tema="contrasto"]) .prova-giusta { background-color: var(--ok); border-color: var(--ok); color: var(--surface); }
 
 /* Breadboard in alto contrasto: nera, con fori e bordi bianchi e fili più chiari (classi in breadboard.js e nelle app) */
