@@ -720,6 +720,8 @@ function handleHoleClick(holeId) {
 
   const uw = getUW();
   const max = maxUserWires(q);
+  const completi = () => uw.filter((w) => w.to).map((w) => w.from + '-' + w.to).join(' ');
+  const prima = completi();
   playTone('click');
 
   if (max === 1) {
@@ -735,11 +737,14 @@ function handleHoleClick(holeId) {
     else if (last && !last.to) last.to = holeId;
     else if (uw.length < max) uw.push({ from: holeId, to: null });
   }
+  // Per i dati delle prove è una mossa un filo teso, spostato o tolto; scegliere il primo foro non lo è ancora.
+  misura(completi() === prima ? 'utile' : 'mossa');
   refreshAllUI();
 }
 
 function clearUserWire() {
   if (state.answered) return;
+  if (getUW().length) misura('annulla');
   state.uw = [];
   playTone('click');
   refreshAllUI();

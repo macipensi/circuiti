@@ -471,6 +471,35 @@ function refreshAllUI() {
 }
 
 /* -------------------------------------------------------------------------
+ * Dati delle prove, per migliorare le app (misure.js, nel nucleo): l'app si comporta allo stesso modo, anche se non c'è.
+ * Ogni prova ha il suo conto (`q.conto`), così una prova lasciata in sospeso resta aperta e alla ripresa continua la stessa riga;
+ * diventa «lasciata» solo quando si ricomincia un gruppo di prove. Per ora senza codice dell'esercizio (`codice: ''`).
+ * Errore = risposta sbagliata o verifica fallita; la spiegazione che segue non è un aiuto.
+ * ---------------------------------------------------------------------- */
+function misura(nome, ...args) {
+  if (window.LogicaLab && LogicaLab.misure) LogicaLab.misure[nome](...args);
+}
+const contoDi = (q) => q.conto || (q.conto = { level: APP.levelMeta[state.currentLevel].title, errors: 0, hints: 0 });
+
+/* La prova che sta sullo schermo, nuova o ripresa. */
+function apriDati() {
+  const q = currentQuestion();
+  if (q && !state.answered) misura('prova', APP.id, { codice: '' }, contoDi(q), {});
+}
+
+/* Le prove viste e senza risposta del gruppo che si abbandona: prima quella sullo schermo, poi quelle in sospeso. */
+function lasciaDati() {
+  const aperta = (q, i) => q.conto && (state.results[i] === null || state.results[i] === 'deferred');
+  const ora = currentQuestion();
+  if (!state.answered && ora && ora.conto) misura('lascia', ora.conto);
+  state.questions.forEach((q, i) => {
+    if (q === ora || !aperta(q, i)) return;
+    misura('prova', APP.id, { codice: '' }, q.conto, {});
+    misura('lascia', q.conto);
+  });
+}
+
+/* -------------------------------------------------------------------------
  * Flusso delle sfide: risposta, sfide in sospeso, avanzamento, livelli
  * ---------------------------------------------------------------------- */
 /* Dice al resto della pagina se la prova è conclusa ma la prossima non è ancora aperta: <html data-schema-concluso="true|false"> e
@@ -505,6 +534,10 @@ function submitResult(isCorrect, outcome) {
     state.mistakesInLevel += 1;
     playTone('gentle_hint');
   }
+  const conto = contoDi(currentQuestion());
+  conto.errors = isCorrect ? 0 : 1;
+  misura('conto', conto);
+  misura('fine', conto, !!isCorrect);
   refreshAllUI();
   segnalaProva();
 }
@@ -536,10 +569,12 @@ function deferCurrentQuestion() {
   if (unresolved <= 1) return;
   playTone('click');
   conPausa(() => {
+    misura('salva');
     state.results[state.questionIndex] = 'deferred';
     state.questionIndex = findNextUnresolvedIndex(state.questionIndex);
     resetQuestionState();
     refreshAllUI();
+    apriDati();
   });
 }
 
@@ -550,12 +585,14 @@ function jumpToQuestion(targetIdx) {
   if ((st !== null && st !== 'deferred') || targetIdx === state.questionIndex) return;
   playTone('click');
   conPausa(() => {
+    misura('salva');
     if (appSettings.allowDefer && state.results[state.questionIndex] === null) {
       state.results[state.questionIndex] = 'deferred';
     }
     state.questionIndex = targetIdx;
     resetQuestionState();
     refreshAllUI();
+    apriDati();
   });
 }
 
@@ -579,6 +616,7 @@ function nextStep() {
     }
     resetQuestionState();
     refreshAllUI();
+    apriDati();
   });
 }
 
@@ -609,6 +647,7 @@ function confermaGrado(e) {
 }
 
 function startLevel(level) {
+  lasciaDati();
   state.currentLevel = level;
   document.getElementById('level').value = String(level);
   state.questionIndex = 0;
@@ -618,6 +657,7 @@ function startLevel(level) {
   state.levelStartTime = Date.now();
   resetQuestionState();
   refreshAllUI();
+  apriDati();
 }
 
 function completeCurrentLevel() {
