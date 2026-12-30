@@ -1,12 +1,12 @@
 # Circuiti
 
-Suite di web app per allenarsi sui concetti base dei circuiti elettrici (breadboard inclusa). Pensata per ragazzi delle scuole medie. HTML + CSS + JavaScript classici, nessun build. La home e le app usano le parti comuni del [nucleo](https://github.com/prof-pedrelli/nucleo), caricate dal suo sito: qui non ce ne sono copie.
+Suite di web app per allenarsi sui concetti base dei circuiti elettrici (breadboard inclusa). Pensata per ragazzi delle scuole medie. HTML + CSS + JavaScript classici, nessun build. La home e le app usano le parti comuni del [nucleo](https://github.com/macipensi/nucleo), caricate dal suo sito: qui non ce ne sono copie.
 
-**Sito pubblicato:** https://prof-pedrelli.github.io/circuiti/
+**Sito pubblicato:** https://macipensi.github.io/circuiti/
 
 ## Struttura
 
-- `index.html` – home della suite: una fila di tasselli per serie, da `home.js` e `home.css` del nucleo (`https://prof-pedrelli.github.io/nucleo/v1/`)
+- `index.html` – home della suite: una fila di tasselli per serie, da `home.js` e `home.css` del nucleo (`https://macipensi.github.io/nucleo/v1/`)
 - `.nojekyll` – file vuoto: GitHub Pages pubblica la cartella così com'è, senza Jekyll (serve per `apps/_template`)
 - `apps.js` – serie e app della home, nel formato di Logica Lab (`gruppo`, `livello`, `breve`, `icon`, `pubblicata`, stato `ready`/`soon`)
 - `shared/js/suite.js` – identità della suite per il nucleo: nome, motto, `chiaveFile`, logo, esempio e `chiave: 'circuiti'` (da non cambiare); la caricano tutte le pagine, nel `<head>`; `shared/css/home-adatta.css` – ritocchi alla home comune
@@ -114,7 +114,7 @@ Se aggiungi classi Tailwind nuove, rigenera il CSS: `npm install` (una volta) e 
 
 ## Carico ed esercizi
 
-I criteri comuni alle suite stanno in [`metaprogetto01/didattica/carico-ed-esercizi.md`](https://github.com/prof-pedrelli/metaprogetto01/blob/main/didattica/carico-ed-esercizi.md) (repo privato): leggerlo prima di progettare una prova, senza copiarlo qui.
+I criteri comuni alle suite stanno in [`metaprogetto01/didattica/carico-ed-esercizi.md`](https://github.com/macipensi/metaprogetto01/blob/main/didattica/carico-ed-esercizi.md) (repo privato): leggerlo prima di progettare una prova, senza copiarlo qui.
 
 - **App:** dichiara che cos'è una mossa e quali sono i vincoli (o perché le misure non si applicano).
 - **Prova:** ha i propri valori di Volume, Coordinazione, Spunti e Catena.
