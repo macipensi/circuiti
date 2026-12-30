@@ -22,7 +22,7 @@ const diLogicaLab = k => /^logicalab/.test(k);
 const COMUNI = ['settings.js', 'levels.js', 'messages.js', 'session.js', 'tiles-core.js'];
 /* La parte visibile delle sessioni: qui si controlla solo che arrivi dal nucleo; l'ordine è in temi.test.js. */
 const VISIBILI = ['certificate.js', 'session-text.js', 'session-sound.js', 'session-ui.js', 'time-bar.js', 'tiles.js', 'level-hints.js', 'grade-info.js'], TUTTI = [...COMUNI, ...VISIBILI];
-const NUCLEO = 'https://prof-pedrelli.github.io/nucleo/', NUCLEO_QUI = path.join(ROOT, '..', 'nucleo');
+const NUCLEO = 'https://macipensi.github.io/nucleo/', NUCLEO_QUI = path.join(ROOT, '..', 'nucleo');
 const qui = fs.existsSync(NUCLEO_QUI), scaricati = {};
 const daRete = f => /^(https?:)?\/\//.test(f);
 const nomeDi = f => f.split(/[\\/]/).pop().replace(/[?#].*$/, '');

@@ -7,13 +7,13 @@ Repo pubblico. Stato al 29 dicembre 2026. Da leggere insieme al `README.md`. ⚠
 - **Non agire senza il mio permesso:** di' cosa intendi fare e aspetta un ok esplicito.
 
 ## Stato
-- Pubblicata su GitHub Pages da `main`: https://prof-pedrelli.github.io/circuiti/
+- Pubblicata su GitHub Pages da `main`: https://macipensi.github.io/circuiti/
 - Funzionanti: 01 Breadboard Trainer e 02 Breadboard Connector (nate con Gemini, poi rifatte sul guscio comune). Le app 03–09 sono scheletri.
 - Dopo il livello 4 del Connector sono arrivati sessioni, Traguardi, temi, «Come si usa», la home sul nucleo e le chiavi dei salvataggi separate da Logica Lab. Lo sviluppo di nuove app è fermo.
 - I rami di lavoro risultano tutti uniti a `main`.
 
 ## Repo
-| Repo (`prof-pedrelli/`) | Contenuto |
+| Repo (`macipensi/`) | Contenuto |
 |---|---|
 | `circuiti` (pubblico) | questa suite |
 | `nucleo` (pubblico) | parti comuni delle suite, servite da `/nucleo/v1/` |

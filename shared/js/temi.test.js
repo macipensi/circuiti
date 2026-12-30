@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..', '..');
-const NUCLEO = 'https://prof-pedrelli.github.io/nucleo/v1/', NUCLEO_QUI = path.join(ROOT, '..', 'nucleo', 'v1');
+const NUCLEO = 'https://macipensi.github.io/nucleo/v1/', NUCLEO_QUI = path.join(ROOT, '..', 'nucleo', 'v1');
 const qui = fs.existsSync(NUCLEO_QUI);
 let errori = 0, prove = 0;
 function ok(cond, msg) { prove++; if (!cond) { errori++; console.log('✗ ' + msg); } }
