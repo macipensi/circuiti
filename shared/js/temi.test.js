@@ -26,6 +26,19 @@ const ambiente = { window: {} };
 ambiente.window = ambiente;
 require('vm').runInNewContext(fs.readFileSync(path.join(ROOT, 'shared', 'js', 'suite-registry.js'), 'utf8'), ambiente);
 const registro = ambiente.LogicaLab.apps;
+/* I nomi delle app come nel resoconto di lezione: nel registro devono essere gli stessi dei tasselli (apps.js). */
+const casa = {};
+casa.window = casa;
+require('vm').runInNewContext(fs.readFileSync(path.join(ROOT, 'apps.js'), 'utf8'), casa);
+registro.forEach(a => {
+  const t = casa.LogicaLab.apps.find(x => x.id.endsWith('-' + a.id) || x.id.endsWith('-breadboard-' + a.id));
+  const serie = (e, id) => ((e.LogicaLab.gruppi || []).find(g => g.id === id) || {}).titolo;
+  ok(t && a.breve === t.breve && serie(ambiente, a.gruppo) === serie(casa, t.gruppo), a.id + ': nome breve e serie in suite-registry.js devono essere quelli di apps.js');
+});
+const idSuite = {};
+idSuite.window = idSuite;
+require('vm').runInNewContext(fs.readFileSync(path.join(ROOT, 'shared', 'js', 'suite.js'), 'utf8'), idSuite);
+ok(idSuite.LogicaLab.suite.lezioneComune === true, 'suite.js: manca lezioneComune: true');
 let conGuscio = 0;
 const pagine = ['index.html', ...fs.readdirSync(path.join(ROOT, 'apps')).map(a => 'apps/' + a + '/index.html').filter(f => fs.existsSync(path.join(ROOT, f)))];
 pagine.forEach(nome => {
@@ -47,8 +60,22 @@ pagine.forEach(nome => {
   ok(script.filter(f => nomeDi(f) === 'suite.js').length === 1 && script.filter(f => nomeDi(f) === 'settings.js').length === 1, nome + ': suite.js e settings.js vanno caricati una volta sola');
   ok(dalNucleo(script, 'js', 'ui.js') < dalNucleo(script, 'js', 'personalizza.js'), nome + ': ui.js va caricato prima di personalizza.js');
 
-  /* Testata, «Come si usa» e motto: solo le app con il guscio */
   const mio = f => script.indexOf(path.join(ROOT, 'shared', 'js', f)), guscio = mio('suite-shell.js');
+  /* Lezione comune: nella home e nelle app con il guscio, nell'ordine del README del nucleo («Lezione comune»). */
+  if (nome === 'index.html' || guscio >= 0) {
+    const misure = dalNucleo(inTesta, 'js', 'misure.js');
+    ok(misure > suite && misure < settings, nome + ': nel <head> misure.js va caricato dopo suite.js e prima di settings.js');
+    ['avatar.css', 'concludi.css'].forEach(c => dalNucleo(fogli, 'css', c));
+    const lezione = ['suite-elenco', 'lesson-key', 'activity', 'lesson-key-ui', 'progress', 'session', 'session-ui', 'activity-code', 'consegna', 'activity-report',
+      'header', 'default-lesson', 'default-lesson-ui', 'avatar'].map(f => dalNucleo(script, 'js', f + '.js'));
+    const qr = script.indexOf(NUCLEO + 'vendor/qrcode.js');
+    ok(lezione.every((p, i) => p >= 0 && (!i || p > lezione[i - 1])) && qr > lezione[6] && qr < lezione[7], nome + ': i file della lezione vanno caricati tutti, nell\'ordine del README del nucleo');
+    const nomi = nome === 'index.html' ? script.indexOf(path.join(ROOT, 'apps.js')) : mio('suite-registry.js');
+    ok(nomi >= 0 && nomi < lezione[2], nome + ': i nomi delle app vanno caricati prima di activity.js');
+  }
+  if (nome === 'index.html') ok(!/<header\b/.test(html) && /<body\b[^>]*data-root="\.\/"/.test(html), 'index.html: la testata è quella del nucleo (header.js), senza una propria');
+
+  /* Testata, «Come si usa» e motto: solo le app con il guscio */
   if (guscio < 0) return;
   conGuscio++;
   const testata = dalNucleo(script, 'js', 'header.js'), layout = dalNucleo(script, 'js', 'layout.js');

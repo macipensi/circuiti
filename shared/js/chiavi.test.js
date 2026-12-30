@@ -13,6 +13,8 @@ function ck(c, m) { n++; if (!c) { ko++; console.log('KO:', m); } }
 function archivio(iniziale) {
   const m = Object.assign({}, iniziale), usate = new Set();
   return { m, usate,
+    get length() { return Object.keys(m).length; },
+    key: i => Object.keys(m)[i],
     getItem: k => { usate.add(k); return k in m ? m[k] : null; },
     setItem: (k, v) => { usate.add(k); m[k] = String(v); },
     removeItem: k => { usate.add(k); delete m[k]; } };
@@ -21,7 +23,8 @@ const diLogicaLab = k => /^logicalab/.test(k);
 
 const COMUNI = ['settings.js', 'levels.js', 'messages.js', 'session.js', 'tiles-core.js'];
 /* La parte visibile delle sessioni: qui si controlla solo che arrivi dal nucleo; l'ordine è in temi.test.js. */
-const VISIBILI = ['certificate.js', 'session-text.js', 'session-sound.js', 'session-ui.js', 'time-bar.js', 'tiles.js', 'level-hints.js', 'grade-info.js'], TUTTI = [...COMUNI, ...VISIBILI];
+const VISIBILI = ['certificate.js', 'session-text.js', 'session-sound.js', 'session-ui.js', 'time-bar.js', 'tiles.js', 'level-hints.js', 'grade-info.js',
+  'suite-elenco.js', 'lesson-key.js', 'activity.js'], TUTTI = [...COMUNI, ...VISIBILI];
 const NUCLEO = 'https://macipensi.github.io/nucleo/', NUCLEO_QUI = path.join(ROOT, '..', 'nucleo');
 const qui = fs.existsSync(NUCLEO_QUI), scaricati = {};
 const daRete = f => /^(https?:)?\/\//.test(f);
@@ -98,6 +101,22 @@ async function provaApp(app) {
   const mia = ctx.LogicaLab.apps.filter(a => app.endsWith(a.id))[0], F = ctx.LogicaLab.levels;
   ck(titoli.length >= 3 && titoli.every((t, i) => F.fasciaDiLivello(mia, t) && F.fasciaDiLivello(mia, t) === F.fasciaDiLivello(mia, String(i + 1))), app + ': ogni nome di grado deve valere come il suo numero: ' + titoli);
   ck(/level: APP\.levelMeta\[state\.currentLevel\]\.title/.test(fs.readFileSync(path.join(ROOT, 'shared', 'js', 'suite-shell.js'), 'utf8')), 'suite-shell.js: record() deve ricevere il nome del grado');
+
+  /* Lezione comune: la prima volta Circuiti toglie le proprie sessioni e progressi di prima, non le impostazioni né i dati di altre suite. */
+  loc.m['circuiti.progress.v1'] = '{}';
+  for (const c of ['lesson-key.js', 'activity.js']) {
+    const f = script.find(f => comune(f) === c);
+    ck(f, app + ': manca ' + c + ' dal nucleo');
+    if (f) vm.runInContext(await leggi(f), ctx, { filename: f });
+  }
+  const A = ctx.LogicaLab.activity;
+  if (A) {
+    A.onOpen();
+    ck(!('circuiti.sessions.v2' in loc.m) && !('circuiti.progress.v1' in loc.m) && 'circuiti.settings.v1' in loc.m && 'circuiti.tema.v1' in loc.m,
+      app + ': al primo ingresso nella lezione comune si cancellano sessioni e progressi, non le impostazioni');
+    const voce = JSON.parse(loc.m['palestra.suite.v1']).circuiti;
+    ck(voce && voce.app[mia.id] && voce.app[mia.id].nome === mia.breve && voce.app[mia.id].serie === 'Breadboard', app + ': la lezione deve conoscere nome e serie dell\'app');
+  }
 
   const usate = [...loc.usate, ...tab.usate];
   ck(usate.includes('circuiti.sessions.v2') && usate.includes('circuiti.session.tab') && usate.includes('circuiti.hints.v1') && usate.includes('circuiti.gradeinfo.v1') && usate.includes('circuiti.settings.v1') && usate.includes('circuiti.tema.v1'), app + ': chiavi attese, usate ' + usate);

@@ -711,7 +711,8 @@ function mettiProve() {
   const zona = document.querySelector('.tiles-extra');
   if (!zona) return;
   const prove = document.getElementById('prove-box'), largo = window.matchMedia('(min-width: 1200px)');
-  const sposta = () => { if (largo.matches) zona.appendChild(prove); else document.querySelector('.topbar').before(prove); };
+  // setTimeout: nella zona 2 il nucleo mette prima «Lezione» (default-lesson-ui.js), poi vengono le prove.
+  const sposta = () => setTimeout(() => { if (largo.matches) zona.appendChild(prove); else document.querySelector('.topbar').before(prove); }, 0);
   largo.addEventListener('change', sposta);
   sposta();
 }

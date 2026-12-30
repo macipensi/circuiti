@@ -3,13 +3,18 @@
    Chiavi e identificatori restano quelli di sempre: cambiano solo i nomi che si leggono (scala comune in levels.js, nel nucleo).
    Gli identificatori dei livelli sono i numeri come testo ('1', '2', ...). A `record()` il guscio passa il nome del grado («Passeggiata»), che finisce nel resoconto:
    levels.js riconosce tutti e due, quindi valgono anche le sessioni salvate con i numeri.
-   Gli `id` sono quelli di `APP.id` in apps/<app>/app.js. */
+   Gli `id` sono quelli di `APP.id` in apps/<app>/app.js.
+   `breve` e `gruppo` sono il nome sul tassello e la serie, come in apps.js: compaiono nel resoconto di lezione. Per questo il file va caricato
+   prima di activity.js (nucleo), che registra i nomi appena si apre la pagina. */
 window.LogicaLab = window.LogicaLab || {};
+
+LogicaLab.gruppi = [{ id: 'breadboard', titolo: 'Breadboard' }];
 
 LogicaLab.apps = [
   {
     id: 'trainer',
     title: 'Breadboard Trainer',
+    breve: 'Riconosci i collegamenti', gruppo: 'breadboard',
     fasce: {
       base: { livello: '1', significato: '1–2 fili blu · 1 resistenza', dettagli: ['Alleni strisce, solco centrale e binari.'] },
       intermedio: { livello: '2', significato: '2–4 fili blu · 1–2 resistenze', dettagli: ['I percorsi sono fatti di più tratti.'] },
@@ -19,6 +24,7 @@ LogicaLab.apps = [
   {
     id: 'connector',
     title: 'Breadboard Connector',
+    breve: 'Collega i punti', gruppo: 'breadboard',
     fasce: {
       base: { livello: '1', significato: '1–2 collegamenti blu già presenti', dettagli: ['Aggiungi un solo filo verde.', 'Sfrutta le strisce orizzontali e i primi binari verticali.'] },
       intermedio: { livello: '2', significato: '3–4 collegamenti blu, percorsi multi-tratto', dettagli: ['Aggiungi un solo filo verde.', 'Ci sono percorsi multi-tratto e nodi ramificati.'] },

@@ -1,6 +1,4 @@
 /* Adattamento di Circuiti alla home del nucleo (home.css e home.js). Va caricato per ultimo. Vale solo per la home. */
-.app-header :focus-visible { outline-color: currentColor; }
-
 .tag { color: var(--text); }
 
 /* Frecce delle file: in components.css e temi.css `.btn` è il pulsante pieno, qui serve quello chiaro */

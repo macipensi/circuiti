@@ -12,9 +12,9 @@ p { margin: 1em 0; }
 main, main.container { max-width: 960px; margin: 0 auto; padding: 20px; }
 .card { border: 0; background: var(--surface); border-radius: var(--radius); padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--gap); }
-/* `.btn` è anche una classe del nucleo: qui non riguarda i pulsanti dei suoi dialog [finestre] */
-.btn:where(:not(.ll-dialog *)) { border: 0; min-height: 0; font-weight: 400; border-radius: 10px; padding: 10px 16px; font: inherit; cursor: pointer; background: var(--primary); color: #fff; }
-.btn:where(:not(.ll-dialog *)):hover { background: var(--primary-dark); }
+/* `.btn` è anche una classe del nucleo: qui non riguarda i pulsanti dei suoi dialog [finestre] né quelli della sua testata */
+.btn:where(:not(.ll-dialog *, .ll-header *)) { border: 0; min-height: 0; font-weight: 400; border-radius: 10px; padding: 10px 16px; font: inherit; cursor: pointer; background: var(--primary); color: #fff; }
+.btn:where(:not(.ll-dialog *, .ll-header *)):hover { background: var(--primary-dark); }
 .btn.secondary { background: #e2e8f0; color: var(--text); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 .feedback { border: 0; min-height: 2.5em; padding: 10px 14px; border-radius: 10px; margin-top: var(--gap); }
