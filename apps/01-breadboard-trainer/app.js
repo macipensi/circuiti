@@ -1138,6 +1138,7 @@ function handleAnswer(choice) {
   const q = currentQuestion();
   if (!q) return;
   state.lastUserAnswer = choice;
+  misura('mossa');
   submitResult(choice === q.status, choice === q.status ? 'correct' : 'wrong');
 }
 
