@@ -8,5 +8,6 @@ LogicaLab.suite = {
   chiave: 'circuiti',
   chiaveFile: 'circuiti',
   logo: null,
+  lezioneComune: true,          // la lezione, con chiave e resoconto, è la stessa delle altre suite (nucleo)
   esempio: { titolo: 'Breadboard Connector', pulsante: 'Verifica' }
 };
