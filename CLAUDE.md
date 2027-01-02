@@ -5,6 +5,7 @@ Repo pubblico. Stato al 29 dicembre 2026. Da leggere insieme al `README.md`. ⚠
 ## Come lavorare con me
 - Rispondi in italiano.
 - **Non agire senza il mio permesso:** di' cosa intendi fare e aspetta un ok esplicito.
+- Comunicazione e lavoro tra progetti: segui metaprogetto01/comunicazione.md (privato). Se non hai quel repo, dillo a prof.
 
 ## Stato
 - Pubblicata su GitHub Pages da `main`: https://macipensi.github.io/circuiti/
