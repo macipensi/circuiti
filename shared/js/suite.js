@@ -9,5 +9,6 @@ LogicaLab.suite = {
   chiaveFile: 'circuiti',
   logo: null,
   lezioneComune: true,          // la lezione, con chiave e resoconto, è la stessa delle altre suite (nucleo)
+  concludiSchede: true,         // «Concludi lezione» a schede e resoconto a striscia (README del nucleo)
   esempio: { titolo: 'Breadboard Connector', pulsante: 'Verifica' }
 };

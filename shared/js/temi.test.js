@@ -34,11 +34,13 @@ registro.forEach(a => {
   const t = casa.LogicaLab.apps.find(x => x.id.endsWith('-' + a.id) || x.id.endsWith('-breadboard-' + a.id));
   const serie = (e, id) => ((e.LogicaLab.gruppi || []).find(g => g.id === id) || {}).titolo;
   ok(t && a.breve === t.breve && serie(ambiente, a.gruppo) === serie(casa, t.gruppo), a.id + ': nome breve e serie in suite-registry.js devono essere quelli di apps.js');
+  ok(t && a.icon && a.icon === t.icon, a.id + ': in suite-registry.js serve lo stesso simbolo (icon) di apps.js, per il resoconto');
 });
 const idSuite = {};
 idSuite.window = idSuite;
 require('vm').runInNewContext(fs.readFileSync(path.join(ROOT, 'shared', 'js', 'suite.js'), 'utf8'), idSuite);
 ok(idSuite.LogicaLab.suite.lezioneComune === true, 'suite.js: manca lezioneComune: true');
+ok(idSuite.LogicaLab.suite.concludiSchede === true, 'suite.js: manca concludiSchede: true');
 let conGuscio = 0;
 const pagine = ['index.html', ...fs.readdirSync(path.join(ROOT, 'apps')).map(a => 'apps/' + a + '/index.html').filter(f => fs.existsSync(path.join(ROOT, f)))];
 pagine.forEach(nome => {
